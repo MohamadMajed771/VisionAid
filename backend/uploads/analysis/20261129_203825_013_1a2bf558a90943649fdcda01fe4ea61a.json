@@ -1,0 +1,100 @@
+{
+  "image": "07ad7548-e533-4ddb-902a-556d6e634fea.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "person",
+      "confidence": 0.95,
+      "depth": 1.68,
+      "depthUnit": "meters",
+      "x1": 594.88,
+      "y1": 1125.58,
+      "x2": 2558.88,
+      "y2": 4041.36
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.78,
+      "depth": 1.84,
+      "depthUnit": "meters",
+      "x1": 68.83,
+      "y1": 1360.46,
+      "x2": 2663.77,
+      "y2": 3413.69
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "C",
+      "confidence": 0.182,
+      "boundingBox": [
+        2337,
+        1033,
+        2408,
+        1122
+      ]
+    },
+    {
+      "extractedText": "D8",
+      "confidence": 0.275,
+      "boundingBox": [
+        2593,
+        2005,
+        2601,
+        2017
+      ]
+    },
+    {
+      "extractedText": "A",
+      "confidence": 0.266,
+      "boundingBox": [
+        1773,
+        2324,
+        1779,
+        2329
+      ]
+    },
+    {
+      "extractedText": "5",
+      "confidence": 0.341,
+      "boundingBox": [
+        1777,
+        2324,
+        1783,
+        2329
+      ]
+    },
+    {
+      "extractedText": "E",
+      "confidence": 0.117,
+      "boundingBox": [
+        1785,
+        2324,
+        1791,
+        2329
+      ]
+    },
+    {
+      "extractedText": "C",
+      "confidence": 0.082,
+      "boundingBox": [
+        1247,
+        2781,
+        1370,
+        2875
+      ]
+    }
+  ],
+  "question": null,
+  "answer": null,
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 1,
+    "method": "solid_black_rectangles"
+  }
+}

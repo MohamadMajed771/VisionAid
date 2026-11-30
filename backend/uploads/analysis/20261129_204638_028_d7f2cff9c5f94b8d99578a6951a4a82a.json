@@ -1,0 +1,123 @@
+{
+  "image": "949acbca-ab82-4f3a-9a59-ae58044f1c52.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "person",
+      "confidence": 0.95,
+      "depth": 0.94,
+      "depthUnit": "meters",
+      "x1": 0.06,
+      "y1": 1443.42,
+      "x2": 2958.17,
+      "y2": 4050.32
+    },
+    {
+      "label": "cell phone",
+      "confidence": 0.86,
+      "depth": 0.75,
+      "depthUnit": "meters",
+      "x1": 988.75,
+      "y1": 1623.5,
+      "x2": 2006.45,
+      "y2": 2127.89
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.6,
+      "depth": 1.01,
+      "depthUnit": "meters",
+      "x1": 2021.76,
+      "y1": 2201.71,
+      "x2": 3059.59,
+      "y2": 4047.71
+    },
+    {
+      "label": "remote",
+      "confidence": 0.52,
+      "depth": 0.75,
+      "depthUnit": "meters",
+      "x1": 988.75,
+      "y1": 1623.5,
+      "x2": 2006.45,
+      "y2": 2127.89
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "C",
+      "confidence": 0.645,
+      "boundingBox": [
+        2612,
+        1407,
+        2740,
+        1518
+      ]
+    },
+    {
+      "extractedText": "−",
+      "confidence": 0.483,
+      "boundingBox": [
+        1778,
+        1774,
+        1931,
+        1947
+      ]
+    },
+    {
+      "extractedText": "L",
+      "confidence": 0.466,
+      "boundingBox": [
+        1281,
+        1942,
+        1374,
+        2039
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        1555,
+        1988,
+        1598,
+        2018
+      ]
+    },
+    {
+      "extractedText": "DEE",
+      "confidence": 0.299,
+      "boundingBox": [
+        1003,
+        2120,
+        1031,
+        2127
+      ]
+    },
+    {
+      "extractedText": "WS",
+      "confidence": 0.28,
+      "boundingBox": [
+        136,
+        3825,
+        152,
+        3833
+      ]
+    }
+  ],
+  "question": "alert",
+  "answer": "Caution! There appears to be an obstacle approximately 0.8 meters in front of you.",
+  "language": "en",
+  "transcription": "",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 0.4,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 1,
+    "method": "solid_black_rectangles"
+  }
+}

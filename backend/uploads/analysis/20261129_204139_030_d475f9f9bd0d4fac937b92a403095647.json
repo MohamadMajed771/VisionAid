@@ -1,0 +1,143 @@
+{
+  "image": "5b045594-8bac-4c33-90ec-74a734e89ad2.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "handbag",
+      "confidence": 0.68,
+      "depth": 1.68,
+      "depthUnit": "meters",
+      "x1": 1101.06,
+      "y1": 2024.15,
+      "x2": 1978.71,
+      "y2": 2710.63
+    },
+    {
+      "label": "chair",
+      "confidence": 0.59,
+      "depth": 1.66,
+      "depthUnit": "meters",
+      "x1": 884.53,
+      "y1": 1452.48,
+      "x2": 2386.17,
+      "y2": 3603.82
+    },
+    {
+      "label": "pottedplant",
+      "confidence": 0.57,
+      "depth": 3.11,
+      "depthUnit": "meters",
+      "x1": 607.07,
+      "y1": 574.09,
+      "x2": 1063.12,
+      "y2": 2063.98
+    },
+    {
+      "label": "bed",
+      "confidence": 0.54,
+      "depth": 2.52,
+      "depthUnit": "meters",
+      "x1": 0.83,
+      "y1": 1835.04,
+      "x2": 999.5,
+      "y2": 2751.28
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "H",
+      "confidence": 0.291,
+      "boundingBox": [
+        780,
+        297,
+        789,
+        303
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        2820,
+        1559,
+        2924,
+        1667
+      ]
+    },
+    {
+      "extractedText": "Tha",
+      "confidence": 0.276,
+      "boundingBox": [
+        2838,
+        1652,
+        3027,
+        1781
+      ]
+    },
+    {
+      "extractedText": "2",
+      "confidence": 0.542,
+      "boundingBox": [
+        2924,
+        1706,
+        2936,
+        1714
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        992,
+        1918,
+        1007,
+        1948
+      ]
+    },
+    {
+      "extractedText": "W",
+      "confidence": 0.085,
+      "boundingBox": [
+        709,
+        2020,
+        717,
+        2038
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        791,
+        2203,
+        816,
+        2223
+      ]
+    },
+    {
+      "extractedText": "IT",
+      "confidence": 0.338,
+      "boundingBox": [
+        805,
+        2355,
+        845,
+        2398
+      ]
+    }
+  ],
+  "question": "Can I sit on the chair that's in front of me?",
+  "answer": "I am not confident about the results. Please try again.",
+  "language": "en",
+  "transcription": "Can I sit on the chair that's in front of me?",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 1.02,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

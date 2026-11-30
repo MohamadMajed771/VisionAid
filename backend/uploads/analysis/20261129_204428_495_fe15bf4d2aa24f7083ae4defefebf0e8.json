@@ -1,0 +1,100 @@
+{
+  "image": "c36f01f1-3c11-4d88-b7f4-d1e9afe9625f.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "person",
+      "confidence": 0.92,
+      "depth": 1.21,
+      "depthUnit": "meters",
+      "x1": 15.44,
+      "y1": 1270.78,
+      "x2": 2244.54,
+      "y2": 4046.11
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.65,
+      "depth": 1.19,
+      "depthUnit": "meters",
+      "x1": -0.48,
+      "y1": 1437.23,
+      "x2": 3059.48,
+      "y2": 4041.3
+    },
+    {
+      "label": "cell phone",
+      "confidence": 0.6,
+      "depth": 1.13,
+      "depthUnit": "meters",
+      "x1": 1288.31,
+      "y1": 3028.7,
+      "x2": 1539.56,
+      "y2": 3128.84
+    },
+    {
+      "label": "remote",
+      "confidence": 0.56,
+      "depth": 1.13,
+      "depthUnit": "meters",
+      "x1": 1288.31,
+      "y1": 3028.7,
+      "x2": 1539.56,
+      "y2": 3128.84
+    },
+    {
+      "label": "laptop",
+      "confidence": 0.53,
+      "depth": 1.16,
+      "depthUnit": "meters",
+      "x1": 981.23,
+      "y1": 1479.63,
+      "x2": 1679.33,
+      "y2": 2076.15
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "AAA",
+      "confidence": 0.508,
+      "boundingBox": [
+        1518,
+        1461,
+        1601,
+        1488
+      ]
+    },
+    {
+      "extractedText": "1",
+      "confidence": 0.317,
+      "boundingBox": [
+        1503,
+        1739,
+        1605,
+        1854
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        1723,
+        3312,
+        1860,
+        3476
+      ]
+    }
+  ],
+  "question": null,
+  "answer": null,
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

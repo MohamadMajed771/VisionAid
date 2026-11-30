@@ -1,0 +1,140 @@
+{
+  "image": "c246a7c2-aea2-47d7-b056-3025e6b862a0.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "person",
+      "confidence": 0.96,
+      "depth": 1.18,
+      "depthUnit": "meters",
+      "x1": 18.56,
+      "y1": 1515.57,
+      "x2": 2385.2,
+      "y2": 4041.09
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.88,
+      "depth": 1.18,
+      "depthUnit": "meters",
+      "x1": 2.02,
+      "y1": 1736.08,
+      "x2": 2921.26,
+      "y2": 4039.05
+    },
+    {
+      "label": "cell phone",
+      "confidence": 0.88,
+      "depth": 1.06,
+      "depthUnit": "meters",
+      "x1": 512.3,
+      "y1": 3165.59,
+      "x2": 900.28,
+      "y2": 3396.31
+    },
+    {
+      "label": "remote",
+      "confidence": 0.87,
+      "depth": 1.01,
+      "depthUnit": "meters",
+      "x1": 1156.09,
+      "y1": 1879.55,
+      "x2": 1751.57,
+      "y2": 2173.8
+    },
+    {
+      "label": "remote",
+      "confidence": 0.53,
+      "depth": 1.06,
+      "depthUnit": "meters",
+      "x1": 512.3,
+      "y1": 3165.59,
+      "x2": 900.28,
+      "y2": 3396.31
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.51,
+      "depth": 1.12,
+      "depthUnit": "meters",
+      "x1": 1635.6,
+      "y1": 2033.79,
+      "x2": 2919.18,
+      "y2": 4038.99
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "C",
+      "confidence": 0.659,
+      "boundingBox": [
+        2295,
+        1409,
+        2410,
+        1506
+      ]
+    },
+    {
+      "extractedText": "29",
+      "confidence": 0.473,
+      "boundingBox": [
+        1937,
+        1498,
+        1987,
+        1557
+      ]
+    },
+    {
+      "extractedText": "L",
+      "confidence": 0.329,
+      "boundingBox": [
+        1336,
+        2048,
+        1402,
+        2125
+      ]
+    },
+    {
+      "extractedText": "HALE",
+      "confidence": 0.352,
+      "boundingBox": [
+        1040,
+        3618,
+        1092,
+        3634
+      ]
+    },
+    {
+      "extractedText": "B",
+      "confidence": 0.304,
+      "boundingBox": [
+        1368,
+        3636,
+        1591,
+        3888
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        1389,
+        3707,
+        1414,
+        3738
+      ]
+    }
+  ],
+  "question": null,
+  "answer": null,
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

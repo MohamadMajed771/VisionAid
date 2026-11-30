@@ -1,0 +1,133 @@
+{
+  "image": "a813ae68-0d9f-4f6d-845b-55a0acd2053d.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "person",
+      "confidence": 0.91,
+      "depth": 1.53,
+      "depthUnit": "meters",
+      "x1": 848.45,
+      "y1": 1235.19,
+      "x2": 3001.23,
+      "y2": 4053.43
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.85,
+      "depth": 1.64,
+      "depthUnit": "meters",
+      "x1": 423.58,
+      "y1": 1423.24,
+      "x2": 3057.95,
+      "y2": 3544.07
+    },
+    {
+      "label": "book",
+      "confidence": 0.62,
+      "depth": 2.62,
+      "depthUnit": "meters",
+      "x1": 81.92,
+      "y1": 873.5,
+      "x2": 204.57,
+      "y2": 1204.27
+    },
+    {
+      "label": "laptop",
+      "confidence": 0.61,
+      "depth": 1.66,
+      "depthUnit": "meters",
+      "x1": -0.28,
+      "y1": 3117.61,
+      "x2": 456.77,
+      "y2": 4056.91
+    },
+    {
+      "label": "book",
+      "confidence": 0.57,
+      "depth": 2.56,
+      "depthUnit": "meters",
+      "x1": 0.14,
+      "y1": 855.45,
+      "x2": 144.43,
+      "y2": 1228.5
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "C",
+      "confidence": 0.314,
+      "boundingBox": [
+        2771,
+        1132,
+        2870,
+        1244
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        433,
+        1233,
+        446,
+        1240
+      ]
+    },
+    {
+      "extractedText": "7",
+      "confidence": 0.505,
+      "boundingBox": [
+        22,
+        2385,
+        148,
+        2521
+      ]
+    },
+    {
+      "extractedText": "2",
+      "confidence": 0.367,
+      "boundingBox": [
+        2049,
+        2454,
+        2169,
+        2542
+      ]
+    },
+    {
+      "extractedText": "IP",
+      "confidence": 0.545,
+      "boundingBox": [
+        68,
+        2497,
+        144,
+        2617
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        251,
+        3564,
+        372,
+        3678
+      ]
+    }
+  ],
+  "question": "Can I?",
+  "answer": "You can sit on the sofa that's 1.5 meters away.",
+  "language": "en",
+  "transcription": "Can I?",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 0.71,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 1,
+    "method": "solid_black_rectangles"
+  }
+}

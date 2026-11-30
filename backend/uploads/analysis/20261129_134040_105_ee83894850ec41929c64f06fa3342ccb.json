@@ -1,0 +1,42 @@
+{
+  "image": "806bf110-2b27-446d-b317-ea1c746f4d53.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "book",
+      "confidence": 0.82,
+      "depth": 1.06,
+      "depthUnit": "meters",
+      "x1": 1369.84,
+      "y1": 2146.98,
+      "x2": 2009.71,
+      "y2": 2735.2
+    },
+    {
+      "label": "chair",
+      "confidence": 0.59,
+      "depth": 1.09,
+      "depthUnit": "meters",
+      "x1": 337.42,
+      "y1": 781.09,
+      "x2": 2689.52,
+      "y2": 3993.61
+    }
+  ],
+  "ocrResults": [],
+  "question": "Can I sit on the chair or will I sit on the book?",
+  "answer": "The image is not clear enough. I cannot answer with confidence. Please try again.",
+  "language": "en",
+  "transcription": "Can I sit on the chair or will I sit on the book?",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 1.15,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

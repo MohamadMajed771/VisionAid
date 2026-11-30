@@ -1,0 +1,70 @@
+{
+  "image": "a88e3d9c-93b0-4124-8126-78eba9c77e4e.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "chair",
+      "confidence": 0.89,
+      "depth": 1.64,
+      "depthUnit": "meters",
+      "x1": 1562.69,
+      "y1": 1660.87,
+      "x2": 3026.8,
+      "y2": 3619.65
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.76,
+      "depth": 1.55,
+      "depthUnit": "meters",
+      "x1": 0.44,
+      "y1": 1402.02,
+      "x2": 425.63,
+      "y2": 4052.55
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.69,
+      "depth": 1.66,
+      "depthUnit": "meters",
+      "x1": 1764.81,
+      "y1": 2155.5,
+      "x2": 2591.98,
+      "y2": 2748.7
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "L",
+      "confidence": 0.387,
+      "boundingBox": [
+        398,
+        632,
+        547,
+        777
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        2099,
+        1880,
+        2177,
+        1915
+      ]
+    }
+  ],
+  "question": null,
+  "answer": null,
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

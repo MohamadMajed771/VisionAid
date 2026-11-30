@@ -1,0 +1,100 @@
+{
+  "image": "0b206169-901b-43c5-940e-acf4f75b52f4.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "chair",
+      "confidence": 0.82,
+      "depth": 1.62,
+      "depthUnit": "meters",
+      "x1": 362.01,
+      "y1": 1169.1,
+      "x2": 1938.5,
+      "y2": 3309.67
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.64,
+      "depth": 1.62,
+      "depthUnit": "meters",
+      "x1": 671.99,
+      "y1": 1726.01,
+      "x2": 1567.81,
+      "y2": 2412.23
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.63,
+      "depth": 1.72,
+      "depthUnit": "meters",
+      "x1": 2809.11,
+      "y1": 1857.95,
+      "x2": 3060.12,
+      "y2": 2948.15
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "m",
+      "confidence": 0.474,
+      "boundingBox": [
+        2602,
+        1531,
+        2697,
+        1613
+      ]
+    },
+    {
+      "extractedText": "-",
+      "confidence": 0.148,
+      "boundingBox": [
+        1155,
+        1641,
+        1166,
+        1648
+      ]
+    },
+    {
+      "extractedText": "VECA",
+      "confidence": 0.425,
+      "boundingBox": [
+        347,
+        2067,
+        373,
+        2081
+      ]
+    },
+    {
+      "extractedText": "ARN",
+      "confidence": 0.607,
+      "boundingBox": [
+        2647,
+        2092,
+        2738,
+        2133
+      ]
+    },
+    {
+      "extractedText": "f ",
+      "confidence": 0.313,
+      "boundingBox": [
+        2339,
+        2141,
+        2390,
+        2172
+      ]
+    }
+  ],
+  "question": null,
+  "answer": null,
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "image": "e54b322c-a304-44b4-9f3c-4830f37c2403.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "chair",
+      "confidence": 0.78,
+      "depth": 1.59,
+      "depthUnit": "meters",
+      "x1": 710.32,
+      "y1": 1556.73,
+      "x2": 2281.27,
+      "y2": 3832.67
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.64,
+      "depth": 1.63,
+      "depthUnit": "meters",
+      "x1": 951.07,
+      "y1": 2131.12,
+      "x2": 1869.43,
+      "y2": 2864.91
+    },
+    {
+      "label": "pizza",
+      "confidence": 0.61,
+      "depth": 1.22,
+      "depthUnit": "meters",
+      "x1": 2259.87,
+      "y1": 3195.71,
+      "x2": 3061.56,
+      "y2": 4066.94
+    },
+    {
+      "label": "pottedplant",
+      "confidence": 0.54,
+      "depth": 3.06,
+      "depthUnit": "meters",
+      "x1": 418.82,
+      "y1": 716.8,
+      "x2": 899.93,
+      "y2": 2211.1
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        155,
+        1869,
+        238,
+        1893
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        2643,
+        3735,
+        2671,
+        3745
+      ]
+    },
+    {
+      "extractedText": "DY",
+      "confidence": 0.236,
+      "boundingBox": [
+        2544,
+        3774,
+        2570,
+        3785
+      ]
+    }
+  ],
+  "question": "What's in front of me?",
+  "answer": "There's a chair, a handbag, and a pizza in front of you, about 1.2 meters away.",
+  "language": "en",
+  "transcription": "What's in front of me?",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 0.82,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

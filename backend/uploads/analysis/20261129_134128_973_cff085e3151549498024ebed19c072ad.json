@@ -1,0 +1,120 @@
+{
+  "image": "fb4f07a9-a26c-4623-bda5-83634e08f3e6.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "book",
+      "confidence": 0.89,
+      "depth": 0.98,
+      "depthUnit": "meters",
+      "x1": 1587.72,
+      "y1": 1727.47,
+      "x2": 2232.47,
+      "y2": 2347.81
+    },
+    {
+      "label": "chair",
+      "confidence": 0.58,
+      "depth": 1.09,
+      "depthUnit": "meters",
+      "x1": 248.16,
+      "y1": 65.36,
+      "x2": 3017.95,
+      "y2": 3315.81
+    },
+    {
+      "label": "bed",
+      "confidence": 0.56,
+      "depth": 1.42,
+      "depthUnit": "meters",
+      "x1": 2172.34,
+      "y1": 155.87,
+      "x2": 3061.08,
+      "y2": 1718.93
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.54,
+      "depth": 0.94,
+      "depthUnit": "meters",
+      "x1": 488.65,
+      "y1": 826.52,
+      "x2": 1800.53,
+      "y2": 1830.07
+    },
+    {
+      "label": "bench",
+      "confidence": 0.52,
+      "depth": 1.09,
+      "depthUnit": "meters",
+      "x1": 248.16,
+      "y1": 65.36,
+      "x2": 3017.95,
+      "y2": 3315.81
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        2660,
+        140,
+        2794,
+        166
+      ]
+    },
+    {
+      "extractedText": "H",
+      "confidence": 0.265,
+      "boundingBox": [
+        2517,
+        272,
+        2554,
+        287
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        1787,
+        3600,
+        1849,
+        3621
+      ]
+    },
+    {
+      "extractedText": "T",
+      "confidence": 0.093,
+      "boundingBox": [
+        1755,
+        3615,
+        1783,
+        3628
+      ]
+    },
+    {
+      "extractedText": "SI",
+      "confidence": 0.283,
+      "boundingBox": [
+        1934,
+        3665,
+        1952,
+        3673
+      ]
+    }
+  ],
+  "question": "alert",
+  "answer": "Caution! There appears to be an obstacle approximately 0.9 meters in front of you.",
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

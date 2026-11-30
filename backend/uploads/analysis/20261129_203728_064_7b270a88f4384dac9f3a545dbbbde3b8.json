@@ -1,0 +1,163 @@
+{
+  "image": "966f5e21-69c1-45d9-85a9-54b0dd78accd.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "person",
+      "confidence": 0.96,
+      "depth": 1.83,
+      "depthUnit": "meters",
+      "x1": 765.27,
+      "y1": 1156.18,
+      "x2": 2157.9,
+      "y2": 4025.57
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.89,
+      "depth": 1.78,
+      "depthUnit": "meters",
+      "x1": 327.89,
+      "y1": 1365.69,
+      "x2": 3011.62,
+      "y2": 3531.85
+    },
+    {
+      "label": "cell phone",
+      "confidence": 0.67,
+      "depth": 1.83,
+      "depthUnit": "meters",
+      "x1": 1557.55,
+      "y1": 2319.58,
+      "x2": 1751.77,
+      "y2": 2413.68
+    },
+    {
+      "label": "book",
+      "confidence": 0.64,
+      "depth": 2.93,
+      "depthUnit": "meters",
+      "x1": 48.54,
+      "y1": 813.57,
+      "x2": 175.85,
+      "y2": 1140.62
+    },
+    {
+      "label": "remote",
+      "confidence": 0.54,
+      "depth": 1.91,
+      "depthUnit": "meters",
+      "x1": 959.72,
+      "y1": 2460.24,
+      "x2": 1060.89,
+      "y2": 2555.15
+    },
+    {
+      "label": "book",
+      "confidence": 0.54,
+      "depth": 2.9,
+      "depthUnit": "meters",
+      "x1": 100.17,
+      "y1": 373.68,
+      "x2": 320.72,
+      "y2": 630.68
+    },
+    {
+      "label": "book",
+      "confidence": 0.54,
+      "depth": 2.89,
+      "depthUnit": "meters",
+      "x1": -0.29,
+      "y1": 784.84,
+      "x2": 125.68,
+      "y2": 1151.81
+    },
+    {
+      "label": "book",
+      "confidence": 0.53,
+      "depth": 2.99,
+      "depthUnit": "meters",
+      "x1": 182.97,
+      "y1": 854.7,
+      "x2": 417.3,
+      "y2": 1094.1
+    },
+    {
+      "label": "remote",
+      "confidence": 0.51,
+      "depth": 1.83,
+      "depthUnit": "meters",
+      "x1": 1557.55,
+      "y1": 2319.58,
+      "x2": 1751.77,
+      "y2": 2413.68
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "4",
+      "confidence": 0.503,
+      "boundingBox": [
+        292,
+        1886,
+        329,
+        1900
+      ]
+    },
+    {
+      "extractedText": "7",
+      "confidence": 0.197,
+      "boundingBox": [
+        1857,
+        2035,
+        1938,
+        2099
+      ]
+    },
+    {
+      "extractedText": "TH",
+      "confidence": 0.159,
+      "boundingBox": [
+        82,
+        2286,
+        139,
+        2320
+      ]
+    },
+    {
+      "extractedText": "WE",
+      "confidence": 0.228,
+      "boundingBox": [
+        1696,
+        2543,
+        1734,
+        2561
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        1426,
+        2823,
+        1597,
+        2938
+      ]
+    }
+  ],
+  "question": "What is in front of me?",
+  "answer": "There's a person, a sofa, and a bookshelf in front of you, about 1.8 meters away.",
+  "language": "en",
+  "transcription": "What is in front of me?",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 1.13,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 1,
+    "method": "solid_black_rectangles"
+  }
+}

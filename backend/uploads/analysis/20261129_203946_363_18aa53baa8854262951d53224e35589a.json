@@ -1,0 +1,70 @@
+{
+  "image": "9820abcb-aec7-45de-982d-cf0d67643069.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "chair",
+      "confidence": 0.87,
+      "depth": 1.49,
+      "depthUnit": "meters",
+      "x1": 902.64,
+      "y1": 944.35,
+      "x2": 2507.67,
+      "y2": 3127.88
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.76,
+      "depth": 1.51,
+      "depthUnit": "meters",
+      "x1": 1163.58,
+      "y1": 1540.46,
+      "x2": 2069.42,
+      "y2": 2230.81
+    },
+    {
+      "label": "diningtable",
+      "confidence": 0.58,
+      "depth": 2.47,
+      "depthUnit": "meters",
+      "x1": 0.34,
+      "y1": 1448.24,
+      "x2": 1045.67,
+      "y2": 2373.94
+    },
+    {
+      "label": "book",
+      "confidence": 0.55,
+      "depth": 1.6,
+      "depthUnit": "meters",
+      "x1": 1226.66,
+      "y1": 1194.99,
+      "x2": 1911.41,
+      "y2": 1653.47
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        2869,
+        3699,
+        2951,
+        3787
+      ]
+    }
+  ],
+  "question": null,
+  "answer": null,
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

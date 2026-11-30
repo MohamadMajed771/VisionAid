@@ -1,0 +1,83 @@
+{
+  "image": "404b1f01-188a-46f5-adf2-55d8472fe7ef.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "book",
+      "confidence": 0.87,
+      "depth": 1.08,
+      "depthUnit": "meters",
+      "x1": 1463.1,
+      "y1": 2181.86,
+      "x2": 2010.39,
+      "y2": 2714.11
+    },
+    {
+      "label": "bed",
+      "confidence": 0.61,
+      "depth": 1.41,
+      "depthUnit": "meters",
+      "x1": 1934.57,
+      "y1": 625.59,
+      "x2": 3058.27,
+      "y2": 2727.15
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "12",
+      "confidence": 0.408,
+      "boundingBox": [
+        2666,
+        732,
+        2838,
+        863
+      ]
+    },
+    {
+      "extractedText": "1",
+      "confidence": 0.184,
+      "boundingBox": [
+        2608,
+        2062,
+        2694,
+        2151
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        1513,
+        2283,
+        1696,
+        2414
+      ]
+    },
+    {
+      "extractedText": "a",
+      "confidence": 0.248,
+      "boundingBox": [
+        2131,
+        2456,
+        2138,
+        2463
+      ]
+    }
+  ],
+  "question": "Can I sit?",
+  "answer": "You can sit on the bed, which is right in front of you, about 1.1 meters away.",
+  "language": "en",
+  "transcription": "Can I sit?",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 0.87,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

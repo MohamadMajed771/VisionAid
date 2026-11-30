@@ -1,0 +1,80 @@
+{
+  "image": "975f7904-aba9-485f-b61d-df899b4ba458.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "cell phone",
+      "confidence": 0.88,
+      "depth": 0.55,
+      "depthUnit": "meters",
+      "x1": 824.83,
+      "y1": 1554.76,
+      "x2": 2350.6,
+      "y2": 2352.01
+    },
+    {
+      "label": "person",
+      "confidence": 0.85,
+      "depth": 0.77,
+      "depthUnit": "meters",
+      "x1": -1.53,
+      "y1": 1228.1,
+      "x2": 3058.38,
+      "y2": 4042.81
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "W6",
+      "confidence": 0.233,
+      "boundingBox": [
+        1280,
+        1972,
+        1305,
+        1981
+      ]
+    },
+    {
+      "extractedText": "85",
+      "confidence": 0.265,
+      "boundingBox": [
+        1283,
+        1980,
+        1298,
+        1987
+      ]
+    },
+    {
+      "extractedText": "S",
+      "confidence": 0.289,
+      "boundingBox": [
+        1726,
+        2050,
+        1748,
+        2062
+      ]
+    },
+    {
+      "extractedText": "IF",
+      "confidence": 0.364,
+      "boundingBox": [
+        2733,
+        2793,
+        2739,
+        2800
+      ]
+    }
+  ],
+  "question": "alert",
+  "answer": "Caution! There appears to be an obstacle approximately 0.7 meters in front of you.",
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

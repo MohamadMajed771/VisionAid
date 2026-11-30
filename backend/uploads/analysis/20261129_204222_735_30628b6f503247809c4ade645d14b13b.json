@@ -1,0 +1,130 @@
+{
+  "image": "1fa796a8-d95e-4eee-ac9d-96473a5034ec.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "chair",
+      "confidence": 0.88,
+      "depth": 1.59,
+      "depthUnit": "meters",
+      "x1": 132.19,
+      "y1": 1268.26,
+      "x2": 1783.1,
+      "y2": 3484.27
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.82,
+      "depth": 1.64,
+      "depthUnit": "meters",
+      "x1": 2657.66,
+      "y1": 1762.66,
+      "x2": 3059.57,
+      "y2": 3072.87
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.71,
+      "depth": 1.61,
+      "depthUnit": "meters",
+      "x1": 455.87,
+      "y1": 1833.19,
+      "x2": 1397.57,
+      "y2": 2559.97
+    },
+    {
+      "label": "chair",
+      "confidence": 0.52,
+      "depth": 1.65,
+      "depthUnit": "meters",
+      "x1": 2656.15,
+      "y1": 1761.24,
+      "x2": 3060.16,
+      "y2": 3094.43
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "C",
+      "confidence": 0.329,
+      "boundingBox": [
+        2481,
+        1241,
+        2603,
+        1348
+      ]
+    },
+    {
+      "extractedText": "THE",
+      "confidence": 0.407,
+      "boundingBox": [
+        1054,
+        1337,
+        1071,
+        1344
+      ]
+    },
+    {
+      "extractedText": "2",
+      "confidence": 0.186,
+      "boundingBox": [
+        2126,
+        1473,
+        2139,
+        1481
+      ]
+    },
+    {
+      "extractedText": "#HiP",
+      "confidence": 0.242,
+      "boundingBox": [
+        2480,
+        2120,
+        2572,
+        2173
+      ]
+    },
+    {
+      "extractedText": "73",
+      "confidence": 0.882,
+      "boundingBox": [
+        150,
+        2239,
+        176,
+        2253
+      ]
+    },
+    {
+      "extractedText": "6",
+      "confidence": 0.186,
+      "boundingBox": [
+        205,
+        2388,
+        222,
+        2400
+      ]
+    },
+    {
+      "extractedText": "97",
+      "confidence": 0.414,
+      "boundingBox": [
+        2056,
+        3978,
+        2153,
+        4069
+      ]
+    }
+  ],
+  "question": null,
+  "answer": null,
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

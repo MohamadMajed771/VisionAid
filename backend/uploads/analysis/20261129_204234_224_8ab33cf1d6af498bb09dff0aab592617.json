@@ -1,0 +1,133 @@
+{
+  "image": "081251f4-bc5a-40bd-ace3-7f6720c65280.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "handbag",
+      "confidence": 0.85,
+      "depth": 1.44,
+      "depthUnit": "meters",
+      "x1": 859.03,
+      "y1": 1980.18,
+      "x2": 1914.43,
+      "y2": 2833.65
+    },
+    {
+      "label": "chair",
+      "confidence": 0.84,
+      "depth": 1.41,
+      "depthUnit": "meters",
+      "x1": 561.67,
+      "y1": 1320.91,
+      "x2": 2374.5,
+      "y2": 3865.06
+    },
+    {
+      "label": "chair",
+      "confidence": 0.5,
+      "depth": 1.57,
+      "depthUnit": "meters",
+      "x1": 563.0,
+      "y1": 1325.41,
+      "x2": 1720.67,
+      "y2": 2259.54
+    },
+    {
+      "label": "keyboard",
+      "confidence": 0.5,
+      "depth": 2.11,
+      "depthUnit": "meters",
+      "x1": 1.0,
+      "y1": 1783.65,
+      "x2": 738.71,
+      "y2": 2809.42
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "2",
+      "confidence": 0.334,
+      "boundingBox": [
+        434,
+        1374,
+        439,
+        1379
+      ]
+    },
+    {
+      "extractedText": "RR",
+      "confidence": 0.254,
+      "boundingBox": [
+        1365,
+        1765,
+        1586,
+        1931
+      ]
+    },
+    {
+      "extractedText": "EO",
+      "confidence": 0.126,
+      "boundingBox": [
+        1003,
+        1846,
+        1026,
+        1853
+      ]
+    },
+    {
+      "extractedText": "2",
+      "confidence": 0.157,
+      "boundingBox": [
+        461,
+        2240,
+        494,
+        2264
+      ]
+    },
+    {
+      "extractedText": "X70",
+      "confidence": 0.383,
+      "boundingBox": [
+        512,
+        2394,
+        558,
+        2421
+      ]
+    },
+    {
+      "extractedText": "WO",
+      "confidence": 0.261,
+      "boundingBox": [
+        458,
+        2489,
+        504,
+        2514
+      ]
+    },
+    {
+      "extractedText": "%",
+      "confidence": 0.576,
+      "boundingBox": [
+        422,
+        2516,
+        465,
+        2546
+      ]
+    }
+  ],
+  "question": "Can I sit?",
+  "answer": "You can sit on the chair, which is just 1.4 meters away.",
+  "language": "en",
+  "transcription": "Can I sit?",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 0.79,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

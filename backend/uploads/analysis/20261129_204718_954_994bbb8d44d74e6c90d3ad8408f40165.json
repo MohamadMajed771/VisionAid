@@ -1,0 +1,93 @@
+{
+  "image": "aec99852-44ec-4b6a-85c4-c1affbd7abc2.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "person",
+      "confidence": 0.93,
+      "depth": 1.28,
+      "depthUnit": "meters",
+      "x1": 59.87,
+      "y1": 1574.04,
+      "x2": 2461.35,
+      "y2": 4033.9
+    },
+    {
+      "label": "sofa",
+      "confidence": 0.84,
+      "depth": 1.26,
+      "depthUnit": "meters",
+      "x1": -4.64,
+      "y1": 1862.58,
+      "x2": 3055.02,
+      "y2": 4049.52
+    },
+    {
+      "label": "toothbrush",
+      "confidence": 0.71,
+      "depth": 1.19,
+      "depthUnit": "meters",
+      "x1": 1256.14,
+      "y1": 1931.12,
+      "x2": 1815.37,
+      "y2": 2212.22
+    },
+    {
+      "label": "cell phone",
+      "confidence": 0.52,
+      "depth": 1.19,
+      "depthUnit": "meters",
+      "x1": 1256.14,
+      "y1": 1931.12,
+      "x2": 1815.37,
+      "y2": 2212.22
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        2410,
+        1448,
+        2495,
+        1507
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        60,
+        3628,
+        103,
+        3669
+      ]
+    },
+    {
+      "extractedText": "OE",
+      "confidence": 0.267,
+      "boundingBox": [
+        188,
+        4031,
+        231,
+        4045
+      ]
+    }
+  ],
+  "question": "What's in front of me?",
+  "answer": "The image is not clear enough. I cannot answer with confidence. Please try again.",
+  "language": "en",
+  "transcription": "What's in front of me?",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 0.84,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 1,
+    "method": "solid_black_rectangles"
+  }
+}

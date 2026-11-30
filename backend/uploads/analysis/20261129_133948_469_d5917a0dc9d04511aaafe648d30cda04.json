@@ -1,0 +1,60 @@
+{
+  "image": "f1377130-1871-4f60-a5d3-2c58c8e5eaa0.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "book",
+      "confidence": 0.74,
+      "depth": 0.97,
+      "depthUnit": "meters",
+      "x1": 1320.19,
+      "y1": 2215.76,
+      "x2": 1967.03,
+      "y2": 2874.29
+    },
+    {
+      "label": "chair",
+      "confidence": 0.6,
+      "depth": 1.05,
+      "depthUnit": "meters",
+      "x1": 154.96,
+      "y1": 710.75,
+      "x2": 2724.65,
+      "y2": 3970.54
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        1504,
+        1969,
+        1566,
+        2014
+      ]
+    },
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        1397,
+        2381,
+        1497,
+        2464
+      ]
+    }
+  ],
+  "question": "alert",
+  "answer": "Caution! There appears to be an obstacle approximately 0.9 meters in front of you.",
+  "language": "en",
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}

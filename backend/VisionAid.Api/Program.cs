@@ -148,6 +148,8 @@ app.UseAuthorization();
 app.MapControllers();
 
 // SignalR Hub endpoint
-app.MapHub<WebRtcHub>("/hubs/webrtc");
-
+app.MapHub<WebRtcHub>("/hubs/webrtc", options =>
+{
+options.CloseOnAuthenticationExpiration = true;
+});
 app.Run();

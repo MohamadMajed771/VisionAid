@@ -1,11 +1,10 @@
-
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using VisionAid.Api.Data;
 using VisionAid.Api.DTOs.WebRtc;
+using VisionAid.Api.Models;
 using Visionaid.Api.Services;
+using VisionAid.Api.Data;
 
 namespace Visionaid.Api.Hubs;
 
@@ -23,6 +22,10 @@ public class WebRtcHub : Hub
         _registry = registry;
     }
 
+    // =========================================================
+    // AUTHENTICATION HELPERS
+    // =========================================================
+
     private bool IsAdmin()
     {
         return Context.User?.IsInRole("Admin") == true;
@@ -33,60 +36,53 @@ public class WebRtcHub : Hub
         return Context.User?.IsInRole("User") == true;
     }
 
-    private int? GetAuthenticatedId()
+    private int GetAuthenticatedId()
     {
-        var claim = Context.User?.FindFirstValue(
-            ClaimTypes.NameIdentifier);
+        var id = Context.User?.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
-        return int.TryParse(claim, out var id)
-            ? id
-            : null;
+        if (!int.TryParse(id, out var parsedId))
+            throw new HubException("Invalid authenticated user.");
+
+        return parsedId;
     }
 
-    // Validates the active Assistance session and caller's access.
+    // =========================================================
+    // SESSION VALIDATION
+    // =========================================================
+
     private async Task<int> ValidateSessionAccessAsync(
         int sessionId)
     {
-        var authenticatedId = GetAuthenticatedId();
-
-        if (authenticatedId == null)
-            throw new HubException("Invalid user identity.");
-
         var session = await _context.StreamSessions
-            .AsNoTracking()
             .FirstOrDefaultAsync(s => s.SessionId == sessionId);
 
         if (session == null)
-            throw new HubException("Monitoring session not found.");
+            throw new HubException("Session not found.");
 
-        if (session.EndedAt != null ||
-            !string.Equals(
-                session.Status,
-                "Active",
-                StringComparison.OrdinalIgnoreCase))
+        if (session.Status != "Active" ||
+            session.EndedAt != null)
         {
-            throw new HubException(
-                "Monitoring session is not active.");
+            throw new HubException("Session is not active.");
         }
 
-        // The User must own the session.
+        var authenticatedId = GetAuthenticatedId();
+
         if (IsUser())
         {
-            if (session.UserId != authenticatedId.Value)
+            if (session.UserId != authenticatedId)
                 throw new HubException("Access denied.");
 
             return session.UserId;
         }
 
-        // Admin must have an accepted access relationship.
         if (IsAdmin())
         {
             var hasAccess = await _context.AdminAccessRequests
-                .AsNoTracking()
-                .AnyAsync(r =>
-                    r.AdminId == authenticatedId.Value &&
-                    r.UserId == session.UserId &&
-                    r.Status == "Accepted");
+                .AnyAsync(a =>
+                    a.AdminId == authenticatedId &&
+                    a.UserId == session.UserId &&
+                    a.Status == "Accepted");
 
             if (!hasAccess)
                 throw new HubException("Access denied.");
@@ -94,123 +90,79 @@ public class WebRtcHub : Hub
             return session.UserId;
         }
 
-        throw new HubException("Access denied.");
+        throw new HubException("Unauthorized role.");
     }
 
-    // Validates an accepted Admin relationship for a specific User.
-    private async Task ValidateAdminAccessAsync(
+    // =========================================================
+    // ADMIN PERMISSION VALIDATION
+    // =========================================================
+
+    private async Task<bool> ValidateAdminAccessAsync(
         int adminId,
         int userId)
     {
-        var hasAccess = await _context.AdminAccessRequests
-            .AsNoTracking()
-            .AnyAsync(r =>
-                r.AdminId == adminId &&
-                r.UserId == userId &&
-                r.Status == "Accepted");
-
-        if (!hasAccess)
-            throw new HubException(
-                "Admin access has not been accepted.");
+        return await _context.AdminAccessRequests
+            .AnyAsync(a =>
+                a.AdminId == adminId &&
+                a.UserId == userId &&
+                a.Status == "Accepted");
     }
 
-    // Enables live consent. Only the owning User can call this.
-    public async Task EnableLiveMonitoring(
-        int sessionId,
-        int adminId)
+    // =========================================================
+    // REGISTER MOBILE AVAILABILITY
+    // =========================================================
+
+    public async Task RegisterAvailability(int sessionId)
     {
         if (!IsUser())
             throw new HubException(
-                "Only Users can enable live monitoring.");
-
-        var userId = await ValidateSessionAccessAsync(
-            sessionId);
-
-        await ValidateAdminAccessAsync(adminId, userId);
-
-        try
-        {
-            _registry.Enable(
-                sessionId,
-                userId,
-                adminId);
-        }
-        catch (InvalidOperationException ex)
-        {
-            throw new HubException(ex.Message);
-        }
-
-        await Clients.Caller.SendAsync(
-            "LiveMonitoringEnabled",
-            sessionId,
-            adminId);
-    }
-
-    // Revokes live consent and terminates the pairing.
-    public async Task DisableLiveMonitoring(
-        int sessionId)
-    {
-        if (!IsUser())
-            throw new HubException(
-                "Only Users can disable live monitoring.");
+                "Only the mobile User can register availability.");
 
         var userId = GetAuthenticatedId();
 
-        if (userId == null)
-            throw new HubException("Invalid user identity.");
+        var validatedUserId =
+            await ValidateSessionAccessAsync(sessionId);
 
-        var state = _registry.GetSession(sessionId);
+        if (validatedUserId != userId)
+            throw new HubException("Session ownership mismatch.");
 
-        if (state == null || state.UserId != userId.Value)
+        var state = _registry.RegisterAvailability(
+            sessionId,
+            userId);
+
+        var registeredState =
+            _registry.RegisterUserConnection(
+                sessionId,
+                userId,
+                Context.ConnectionId);
+
+        if (registeredState == null)
             throw new HubException(
-                "Live monitoring state not found.");
-
-        var disabledState = _registry.Disable(sessionId);
-
-        if (disabledState == null)
-            return;
-
-        // Notify the Admin first.
-        if (!string.IsNullOrEmpty(
-            disabledState.AdminConnectionId))
-        {
-            await Clients.Client(
-                    disabledState.AdminConnectionId)
-                .SendAsync(
-                    "MonitoringEnded",
-                    sessionId);
-        }
-
-        // Notify the User's other possible app connection
-        // only if we have a registered connection.
-        if (!string.IsNullOrEmpty(
-            disabledState.UserConnectionId) &&
-            disabledState.UserConnectionId !=
-                Context.ConnectionId)
-        {
-            await Clients.Client(
-                    disabledState.UserConnectionId)
-                .SendAsync(
-                    "MonitoringEnded",
-                    sessionId);
-        }
+                "Could not register mobile availability.");
 
         await Clients.Caller.SendAsync(
-            "LiveMonitoringDisabled",
+            "AvailabilityRegistered",
+            sessionId);
+
+        await Clients.Caller.SendAsync(
+            "MonitoringJoined",
             sessionId);
     }
 
-    // Joins the one-to-one live monitoring pairing.
+    // =========================================================
+    // ADMIN JOINS AVAILABLE MOBILE
+    // =========================================================
+
     public async Task JoinMonitoring(int sessionId)
     {
-        var userId = await ValidateSessionAccessAsync(
-            sessionId);
+        if (!IsAdmin())
+            throw new HubException(
+                "Only an Admin can join monitoring.");
 
-        var role = IsAdmin() ? "Admin" : "User";
-        var authenticatedId = GetAuthenticatedId();
+        var adminId = GetAuthenticatedId();
 
-        if (authenticatedId == null)
-            throw new HubException("Invalid user identity.");
+        var userId =
+            await ValidateSessionAccessAsync(sessionId);
 
         var state = _registry.GetSession(sessionId);
 
@@ -218,311 +170,578 @@ public class WebRtcHub : Hub
             !state.LiveConsentEnabled)
         {
             throw new HubException(
-                "Live monitoring has not been enabled.");
+                "Mobile is not available for monitoring.");
         }
 
-        if (role == "Admin")
-        {
-            if (state.AdminId != authenticatedId.Value)
-                throw new HubException(
-                    "You are not the selected Admin.");
-
-            await ValidateAdminAccessAsync(
-                authenticatedId.Value,
-                userId);
-        }
-        else
-        {
-            if (state.UserId != authenticatedId.Value)
-                throw new HubException("Access denied.");
-        }
-
-        var connectionState =
-            _registry.RegisterConnection(
-                sessionId,
-                userId,
-                state.AdminId,
-                role,
-                Context.ConnectionId);
-
-        if (connectionState == null)
+        if (state.UserConnectionId == null)
         {
             throw new HubException(
-                "Unable to join live monitoring. " +
-                "A peer may already be connected.");
+                "Mobile is not connected.");
         }
 
-        var peerConnectionId =
-            role == "Admin"
-                ? connectionState.UserConnectionId
-                : connectionState.AdminConnectionId;
-
-        var peerId =
-            role == "Admin"
-                ? connectionState.UserId
-                : connectionState.AdminId;
-
-        // Notify the opposite peer only when connected.
-        if (!string.IsNullOrEmpty(peerConnectionId))
+        if (state.AdminId != null ||
+            state.AdminConnectionId != null)
         {
-            await Clients.Client(peerConnectionId)
-                .SendAsync("PeerJoined", peerId);
-
-            await Clients.Caller.SendAsync(
-                "PeerJoined",
-                peerId);
+            throw new HubException(
+                "Another Admin is already monitoring.");
         }
+
+        // Verify accepted permission before pairing.
+        var hasAccess =
+            await ValidateAdminAccessAsync(adminId, userId);
+
+        if (!hasAccess)
+            throw new HubException(
+                "Live monitoring permission is not available.");
+
+        // Create temporary Admin pairing.
+        var pairedState = _registry.PairAdmin(
+            sessionId,
+            userId,
+            adminId);
+
+        if (pairedState == null ||
+            pairedState.PairingId == null)
+        {
+            throw new HubException(
+                "Could not establish Admin pairing.");
+        }
+
+        var pairingId = pairedState.PairingId.Value;
+
+        // Register Admin connection against this exact pairing.
+        var connectedState =
+            _registry.RegisterAdminConnection(
+                sessionId,
+                userId,
+                adminId,
+                Context.ConnectionId,
+                pairingId);
+
+        if (connectedState == null)
+        {
+            _registry.RemoveAdminPairing(
+                sessionId,
+                adminId);
+
+            throw new HubException(
+                "Could not connect Admin.");
+        }
+
+        // Notify both sides of the pairing.
+        await Clients.Client(
+            connectedState.UserConnectionId!)
+            .SendAsync(
+                "PeerJoined",
+                sessionId,
+                adminId,
+                pairingId);
 
         await Clients.Caller.SendAsync(
             "MonitoringJoined",
-            sessionId);
+            sessionId,
+            userId,
+            pairingId);
+
+        await Clients.Caller.SendAsync(
+            "PeerJoined",
+            sessionId,
+            userId,
+            pairingId);
     }
 
-    // Participant cleanup does not require the session to
-    // remain active or Admin permission to remain accepted.
-    private LiveMonitoringState ValidateCleanupParticipant(
-        int sessionId)
+    // =========================================================
+    // END ADMIN MONITORING
+    // ADMIN LEAVES, MOBILE REMAINS AVAILABLE
+    // =========================================================
+
+    public async Task EndMonitoring(
+        int sessionId,
+        Guid pairingId)
     {
+        if (!IsAdmin())
+            throw new HubException(
+                "Only an Admin can end their monitoring connection.");
+
+        var adminId = GetAuthenticatedId();
+
         var state = _registry.GetSession(sessionId);
 
         if (state == null)
-            throw new HubException(
-                "Live monitoring state not found.");
+            return;
 
-        var connectionId = Context.ConnectionId;
-
-        var isParticipant =
-            state.UserConnectionId == connectionId ||
-            state.AdminConnectionId == connectionId;
-
-        if (!isParticipant)
-            throw new HubException(
-                "You are not part of this live monitoring connection.");
-
-        return state;
-    }
-
-    public async Task LeaveMonitoring(int sessionId)
-    {
-        var state = ValidateCleanupParticipant(sessionId);
-
-        var peerConnectionId =
-            _registry.GetPeerConnectionId(
-                sessionId,
-                Context.ConnectionId);
-
-        _registry.RemoveConnection(
-            Context.ConnectionId);
-
-        if (!string.IsNullOrEmpty(peerConnectionId))
+        if (state.AdminId != adminId ||
+            state.AdminConnectionId != Context.ConnectionId ||
+            state.PairingId != pairingId)
         {
-            await Clients.Client(peerConnectionId)
-                .SendAsync("PeerLeft", sessionId);
+            throw new HubException(
+                "Invalid or expired monitoring pairing.");
         }
 
-        await Clients.Caller.SendAsync(
-            "MonitoringLeft",
-            sessionId);
-    }
+        var userConnectionId = state.UserConnectionId;
 
-    public async Task EndMonitoring(int sessionId)
-    {
-        var state = ValidateCleanupParticipant(sessionId);
+        // Remove only the Admin pairing.
+        var removed = _registry.RemoveAdminPairing(
+            sessionId,
+        adminId,
+        Context.ConnectionId);
 
-        var peerConnectionId =
-            _registry.GetPeerConnectionId(
-                sessionId,
-                Context.ConnectionId);
+        if (removed == null)
+            return;
 
-        _registry.RemoveSession(sessionId);
-
-        if (!string.IsNullOrEmpty(peerConnectionId))
+        if (userConnectionId != null)
         {
-            await Clients.Client(peerConnectionId)
-                .SendAsync("MonitoringEnded", sessionId);
+            await Clients.Client(userConnectionId)
+                .SendAsync(
+                    "MonitoringEnded",
+                    sessionId,
+                    pairingId,
+                    adminId);
         }
 
         await Clients.Caller.SendAsync(
             "MonitoringEnded",
-            sessionId);
+            sessionId,
+            pairingId,
+            adminId);
     }
 
-    // Admin sends the Offer to the specific User.
+    // =========================================================
+    // MOBILE DISABLES LIVE SHARING
+    // =========================================================
+
+    public async Task DisableLiveMonitoring(int sessionId)
+    {
+        if (!IsUser())
+            throw new HubException(
+                "Only the mobile User can disable live monitoring.");
+
+        var userId = GetAuthenticatedId();
+
+        await ValidateSessionAccessAsync(sessionId);
+
+        var state = _registry.GetSession(sessionId);
+
+        if (state == null || state.UserId != userId)
+            return;
+
+        var adminConnectionId = state.AdminConnectionId;
+        var adminId = state.AdminId;
+        var pairingId = state.PairingId;
+
+        // Remove availability and the entire pairing.
+        var removed = _registry.Disable(sessionId);
+
+        if (removed == null)
+            return;
+
+        if (adminConnectionId != null)
+        {
+            await Clients.Client(adminConnectionId)
+                .SendAsync(
+                    "MonitoringEnded",
+                    sessionId,
+                    pairingId,
+                    adminId);
+        }
+
+        await Clients.Caller.SendAsync(
+            "LiveMonitoringDisabled",
+            sessionId,
+            pairingId,
+            adminId);
+    }
+
+    // =========================================================
+    // LEAVE MONITORING
+    // =========================================================
+
+    public async Task LeaveMonitoring(
+        int sessionId,
+        Guid? pairingId = null)
+    {
+        var authenticatedId = GetAuthenticatedId();
+
+        var state = _registry.GetSession(sessionId);
+
+        if (state == null)
+            return;
+
+        // ADMIN: leave only current pairing.
+        if (IsAdmin())
+        {
+            if (state.AdminId != authenticatedId ||
+                state.AdminConnectionId != Context.ConnectionId ||
+                state.PairingId != pairingId)
+            {
+                throw new HubException(
+                    "Invalid or expired monitoring pairing.");
+            }
+
+            await EndMonitoring(
+                sessionId,
+                pairingId!.Value);
+
+            return;
+        }
+
+        // USER: leaving live monitoring removes availability.
+        if (IsUser())
+        {
+            if (state.UserId != authenticatedId ||
+                state.UserConnectionId != Context.ConnectionId)
+            {
+                throw new HubException("Access denied.");
+            }
+
+            await DisableLiveMonitoring(sessionId);
+            return;
+        }
+
+        throw new HubException("Unauthorized role.");
+    }
+
+    // =========================================================
+    // SEND OFFER
+    // ADMIN -> USER
+    // =========================================================
+
     public async Task SendOffer(OfferDto offer)
     {
         if (!IsAdmin())
             throw new HubException(
-                "Only Admins can send Offers.");
+                "Only an Admin can send an offer.");
 
-        var userId = await ValidateSessionAccessAsync(
-            offer.SessionId);
+        var adminId = GetAuthenticatedId();
 
-        var state = _registry.GetSession(
-            offer.SessionId);
+        var userId =
+            await ValidateSessionAccessAsync(offer.SessionId);
+
+        var state = _registry.GetSession(offer.SessionId);
 
         if (state == null ||
-            !state.LiveConsentEnabled ||
-            state.AdminId != GetAuthenticatedId())
+            !state.LiveConsentEnabled)
         {
             throw new HubException(
-                "Live monitoring is not authorized.");
+                "Monitoring is not available.");
         }
 
-        var targetConnectionId =
-            state.UserConnectionId;
-
-        if (string.IsNullOrEmpty(targetConnectionId))
-            throw new HubException(
-                "User is not connected.");
-
-        if (state.AdminConnectionId !=
-            Context.ConnectionId)
+        if (state.AdminId != adminId ||
+            state.AdminConnectionId != Context.ConnectionId ||
+            state.PairingId != offer.PairingId)
         {
             throw new HubException(
-                "This connection is not the paired Admin.");
+                "Invalid or expired pairing.");
         }
 
-        await Clients.Client(targetConnectionId)
+        if (state.UserConnectionId == null)
+            throw new HubException(
+                "Mobile is not connected.");
+
+        var hasAccess =
+            await ValidateAdminAccessAsync(adminId, userId);
+
+        if (!hasAccess)
+        {
+            await CleanupRevokedAdminAsync(
+                offer.SessionId,
+                adminId,
+                offer.PairingId);
+
+            throw new HubException(
+                "Live monitoring permission has been revoked.");
+        }
+
+        await Clients.Client(state.UserConnectionId)
             .SendAsync("OfferReceived", offer);
     }
 
-    // User sends the Answer to the specific Admin.
+    // =========================================================
+    // SEND ANSWER
+    // USER -> ADMIN
+    // =========================================================
+
     public async Task SendAnswer(AnswerDto answer)
-{
-    if (!IsUser())
-        throw new HubException("Only Users can send Answers.");
-
-    var userId = await ValidateSessionAccessAsync(
-        answer.SessionId);
-
-    var state = _registry.GetSession(answer.SessionId);
-
-    if (state == null ||
-        !state.LiveConsentEnabled ||
-        state.UserId != GetAuthenticatedId())
     {
-        throw new HubException(
-            "Live monitoring is not authorized.");
-    }
-
-    // Ensure this is the paired User connection.
-    if (state.UserConnectionId != Context.ConnectionId)
-    {
-        throw new HubException(
-            "This connection is not the paired User.");
-    }
-
-    // Ensure the selected Admin is still authorized.
-    await ValidateAdminAccessAsync(
-        state.AdminId,
-        userId);
-
-    var targetConnectionId = state.AdminConnectionId;
-
-    if (string.IsNullOrEmpty(targetConnectionId))
-        throw new HubException("Admin is not connected.");
-
-    // Send the Answer only to the paired Admin.
-    await Clients.Client(targetConnectionId)
-        .SendAsync("AnswerReceived", answer);
-}
-public async Task SendIceCandidate(IceCandidateDto candidate)
-{
-    await ValidateSessionAccessAsync(candidate.SessionId);
-
-    var state = _registry.GetSession(candidate.SessionId);
-
-    if (state == null ||
-        !state.LiveConsentEnabled)
-    {
-        throw new HubException(
-            "Live monitoring is not authorized.");
-    }
-
-    var authenticatedId = GetAuthenticatedId();
-
-    if (authenticatedId == null)
-        throw new HubException("Invalid user identity.");
-
-    string? targetConnectionId;
-
-    if (IsAdmin())
-    {
-        // Verify the Admin is the selected Admin.
-        if (state.AdminId != authenticatedId.Value ||
-            state.AdminConnectionId != Context.ConnectionId)
-        {
+        if (!IsUser())
             throw new HubException(
-                "This connection is not the paired Admin.");
-        }
+                "Only the mobile User can send an answer.");
 
-        // Recheck accepted access.
-        await ValidateAdminAccessAsync(
-            authenticatedId.Value,
-            state.UserId);
+        var userId = GetAuthenticatedId();
 
-        targetConnectionId = state.UserConnectionId;
-    }
-    else if (IsUser())
-    {
-        // Verify the User owns this session and pairing.
-        if (state.UserId != authenticatedId.Value ||
+        await ValidateSessionAccessAsync(answer.SessionId);
+
+        var state = _registry.GetSession(answer.SessionId);
+
+        if (state == null ||
+            !state.LiveConsentEnabled ||
+            state.UserId != userId ||
             state.UserConnectionId != Context.ConnectionId)
         {
             throw new HubException(
-                "This connection is not the paired User.");
+                "Invalid monitoring session.");
         }
 
-        // Recheck that the selected Admin still has access.
-        await ValidateAdminAccessAsync(
-            state.AdminId,
-            state.UserId);
+        if (state.AdminId == null ||
+            state.AdminConnectionId == null ||
+            state.PairingId != answer.PairingId)
+        {
+            throw new HubException(
+                "No valid Admin pairing exists.");
+        }
 
-        targetConnectionId = state.AdminConnectionId;
+        var hasAccess =
+            await ValidateAdminAccessAsync(
+                state.AdminId.Value,
+                userId);
+
+        if (!hasAccess)
+        {
+            await CleanupRevokedAdminAsync(
+                answer.SessionId,
+                state.AdminId.Value,
+                answer.PairingId);
+
+            throw new HubException(
+                "Live monitoring permission has been revoked.");
+        }
+
+        await Clients.Client(state.AdminConnectionId)
+            .SendAsync("AnswerReceived", answer);
     }
-    else
+
+    // =========================================================
+    // SEND ICE CANDIDATE
+    // USER <-> ADMIN
+    // =========================================================
+
+    public async Task SendIceCandidate(
+        IceCandidateDto candidate)
     {
-        throw new HubException("Access denied.");
+        var authenticatedId = GetAuthenticatedId();
+
+        var userId =
+            await ValidateSessionAccessAsync(candidate.SessionId);
+
+        var state = _registry.GetSession(candidate.SessionId);
+
+        if (state == null ||
+            !state.LiveConsentEnabled ||
+            state.PairingId != candidate.PairingId)
+        {
+            throw new HubException(
+                "Invalid or expired pairing.");
+        }
+
+        string? targetConnectionId;
+
+        if (IsAdmin())
+        {
+            if (state.AdminId != authenticatedId ||
+                state.AdminConnectionId != Context.ConnectionId)
+            {
+                throw new HubException(
+                    "Invalid Admin connection.");
+            }
+
+            targetConnectionId = state.UserConnectionId;
+        }
+        else if (IsUser())
+        {
+            if (state.UserId != authenticatedId ||
+                state.UserConnectionId != Context.ConnectionId)
+            {
+                throw new HubException(
+                    "Invalid mobile connection.");
+            }
+
+            targetConnectionId = state.AdminConnectionId;
+        }
+        else
+        {
+            throw new HubException(
+                "Unauthorized role.");
+        }
+
+        if (state.AdminId == null)
+            throw new HubException(
+                "No Admin is paired.");
+
+        var hasAccess =
+            await ValidateAdminAccessAsync(
+                state.AdminId.Value,
+                userId);
+
+        if (!hasAccess)
+        {
+            await CleanupRevokedAdminAsync(
+                candidate.SessionId,
+                state.AdminId.Value,
+                candidate.PairingId);
+
+            throw new HubException(
+                "Live monitoring permission has been revoked.");
+        }
+
+        if (targetConnectionId == null)
+            throw new HubException(
+                "Peer is not connected.");
+
+        await Clients.Client(targetConnectionId)
+            .SendAsync("IceCandidateReceived", candidate);
     }
 
-    if (string.IsNullOrEmpty(targetConnectionId))
-        throw new HubException("Peer is not connected.");
+    // =========================================================
+    // CLEANUP WHEN ADMIN ACCESS IS REVOKED
+    // =========================================================
 
-    // Relay ICE only to the paired peer.
-    await Clients.Client(targetConnectionId)
-        .SendAsync("IceCandidateReceived", candidate);
-}
+    private async Task CleanupRevokedAdminAsync(
+        int sessionId,
+        int adminId,
+        Guid? pairingId)
+    {
+        var state = _registry.GetSession(sessionId);
 
-    // Handles browser close, app/network loss, etc.
+        if (state == null ||
+            state.AdminId != adminId ||
+            state.PairingId != pairingId)
+        {
+            return;
+        }
+
+        var userConnectionId = state.UserConnectionId;
+        var adminConnectionId = state.AdminConnectionId;
+
+        _registry.RemoveAdminPairing(
+            sessionId,
+            adminId);
+
+        if (userConnectionId != null)
+        {
+            await Clients.Client(userConnectionId)
+                .SendAsync(
+                    "MonitoringEnded",
+                    sessionId,
+                    pairingId,
+                    adminId);
+        }
+
+        if (adminConnectionId != null)
+        {
+            await Clients.Client(adminConnectionId)
+                .SendAsync(
+                    "MonitoringEnded",
+                    sessionId,
+                    pairingId,
+                    adminId);
+        }
+    }
+
+    // =========================================================
+    // REMOVE ENTIRE SESSION
+    // =========================================================
+
+    public async Task EndAssistance(int sessionId)
+    {
+        if (!IsUser())
+            throw new HubException(
+                "Only the mobile User can end Assistance.");
+
+        var userId = GetAuthenticatedId();
+
+        await ValidateSessionAccessAsync(sessionId);
+
+        var state = _registry.GetSession(sessionId);
+
+        if (state == null || state.UserId != userId)
+            return;
+
+        var adminConnectionId = state.AdminConnectionId;
+        var adminId = state.AdminId;
+        var pairingId = state.PairingId;
+
+        _registry.RemoveSession(sessionId);
+
+        if (adminConnectionId != null)
+        {
+            await Clients.Client(adminConnectionId)
+                .SendAsync(
+                    "MonitoringEnded",
+                    sessionId,
+                    pairingId,
+                    adminId);
+        }
+
+        await Clients.Caller.SendAsync(
+            "AssistanceEnded",
+            sessionId,
+            pairingId);
+    }
+
+    // =========================================================
+    // DISCONNECT CLEANUP
+    // =========================================================
+
     public override async Task OnDisconnectedAsync(
         Exception? exception)
     {
-        var state = _registry.GetByConnection(
+        // Capture the state BEFORE removal, because the Registry
+        // clears fields when removing a connection.
+        var before = _registry.GetByConnection(
             Context.ConnectionId);
 
-        if (state != null)
+        if (before != null)
         {
+            var sessionId = before.SessionId;
+            var pairingId = before.PairingId;
+
             var peerConnectionId =
                 _registry.GetPeerConnectionId(
-                    state.SessionId,
+                    sessionId,
                     Context.ConnectionId);
 
-            _registry.RemoveConnection(
-                Context.ConnectionId);
+            var wasUser =
+                before.UserConnectionId ==
+                Context.ConnectionId;
 
-            if (!string.IsNullOrEmpty(peerConnectionId))
+            var wasAdmin =
+                before.AdminConnectionId ==
+                Context.ConnectionId;
+
+            var removed =
+                _registry.RemoveConnection(
+                    Context.ConnectionId);
+
+            if (removed != null && peerConnectionId != null)
             {
-                try
+                if (wasUser)
                 {
+                    // User disconnected: availability is removed.
+                    await Clients.Client(peerConnectionId)
+                        .SendAsync(
+                            "MonitoringEnded",
+                            sessionId,
+                            pairingId,
+                            before.AdminId);
+                }
+                else if (wasAdmin)
+                {
+                    // Admin disconnected: availability remains.
                     await Clients.Client(peerConnectionId)
                         .SendAsync(
                             "PeerLeft",
-                            state.SessionId);
+                            sessionId,
+                            pairingId,
+                            before.AdminId);
                 }
-                catch
-                {
-                    // Peer may already be disconnected.
-                }
+            }
+
+            if (wasUser)
+            {
+                await Clients.Caller.SendAsync(
+                    "AvailabilityRemoved",
+                    sessionId,
+                    pairingId);
             }
         }
 

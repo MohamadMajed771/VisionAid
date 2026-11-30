@@ -1,0 +1,53 @@
+{
+  "image": "177a4bbf-a7be-4b29-bc1a-cd381dd08d8e.jpg",
+  "imageWidth": 3060,
+  "imageHeight": 4080,
+  "depthModel": "UniDepth V2 Small",
+  "depthPrecision": "torch.float32",
+  "detectedObjects": [
+    {
+      "label": "chair",
+      "confidence": 0.9,
+      "depth": 1.71,
+      "depthUnit": "meters",
+      "x1": 945.47,
+      "y1": 1433.8,
+      "x2": 2395.12,
+      "y2": 3511.33
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.73,
+      "depth": 1.73,
+      "depthUnit": "meters",
+      "x1": 1149.19,
+      "y1": 1967.02,
+      "x2": 2000.69,
+      "y2": 2614.59
+    }
+  ],
+  "ocrResults": [
+    {
+      "extractedText": "",
+      "confidence": 0.0,
+      "boundingBox": [
+        170,
+        2325,
+        201,
+        2336
+      ]
+    }
+  ],
+  "question": "What is in front of me?",
+  "answer": "There's a chair right in front of you, about 1.7 meters away.",
+  "language": "en",
+  "transcription": "What is in front of me?",
+  "transcriptionLanguage": "en",
+  "transcriptionProcessingTime": 0.77,
+  "faceMasking": {
+    "model": "SCRFD-2.5G",
+    "device": "CPU",
+    "facesMasked": 0,
+    "method": "solid_black_rectangles"
+  }
+}
