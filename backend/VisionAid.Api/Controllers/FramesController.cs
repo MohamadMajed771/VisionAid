@@ -1,74 +1,95 @@
-
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using Visionaid.Api.DTOs.Frames;
 using VisionAid.Api.DTOs.Frames;
-using VisionAid.Api.Services.Interfaces;
 
-namespace VisionAid.Api.Controllers;
+
+
+using VisionAid.Api.Services.Interfaces;
+using VisionAid.Api.Data;
+
+namespace Visionaid.Api.Controllers;
 
 [Authorize(Roles = "User")]
 [ApiController]
-[Route("api/sessions/{sessionId:int}/frames")]
+[Route("api/analyse/frame")]
 public class FramesController : ControllerBase
 {
-    private readonly IFrameService _frameService;
     private readonly IAnalysisService _analysisService;
+    private readonly AppDbContext _context;
 
     public FramesController(
-        IFrameService frameService,
-        IAnalysisService analysisService)
+        IAnalysisService analysisService,
+        AppDbContext context)
     {
-        _frameService = frameService;
         _analysisService = analysisService;
+        _context = context;
     }
 
-[HttpPost]
-[Consumes("multipart/form-data")]
-public async Task<IActionResult> UploadFrame(
-    int sessionId,
-    [FromForm] UploadFrameRequestDto request)
-{
-    var userIdClaim = User.FindFirstValue(
-        ClaimTypes.NameIdentifier);
-
-    if (!int.TryParse(userIdClaim, out var userId))
-        return Unauthorized();
-
-    try
+    [HttpPost]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> UploadFrame(
+        [FromForm] UploadFrameRequestDto request)
     {
-        // Save the original image and create its database record.
-        var uploadedFrame = await _frameService.UploadFrameAsync(
-            sessionId,
-            userId,
-            request.Image);
+        var userIdClaim = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
 
-        // Send the image and optional WAV audio for analysis.
-        var answer = await _analysisService.AnalyzeFrameAsync(
-            uploadedFrame.FrameId,
-            uploadedFrame.ImagePath,
-            request.Question);
+        if (!int.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
 
-        var response = new UploadAndAnalyzeFrameResponseDto
+        try
         {
-            FrameId = uploadedFrame.FrameId,
-            SessionId = uploadedFrame.SessionId,
-            Answer = answer,
-            CapturedAt = uploadedFrame.CapturedAt
-        };
+            // 1. Get the user's preferred language.
+            var preferredLanguage = await _context.Users
+                .Where(u => u.UserId == userId)
+                .Select(u => u.PreferredLanguage)
+                .FirstOrDefaultAsync();
 
-        return Ok(response);
+            // 2. Find the user's active session.
+            var activeSession = await _context.StreamSessions
+                .Where(s => s.UserId == userId
+                         && s.Status == "Active")
+                .FirstOrDefaultAsync();
+
+            if (activeSession is null)
+                return NotFound("No active session found.");
+
+            // 3. Send the uploaded image for analysis.
+            // The frame is not saved yet at this point.
+            var answer = await _analysisService.AnalyzeFrameAsync(
+                userId,
+                request.Image,
+                preferredLanguage,
+                request.Question);
+
+            // 4. Python rejected the frame.
+            // No frame or files were created.
+            if (answer is null)
+                return NoContent();
+
+            // 5. Analysis was accepted and saved.
+            // Return the response DTO with the active session ID.
+            return Ok(new UploadAndAnalyzeFrameResponseDto
+            {
+                SessionId = activeSession.SessionId,
+                Answer = answer,
+                Language = preferredLanguage ?? "en",
+                CapturedAt = DateTime.UtcNow
+            });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
-    catch (KeyNotFoundException ex)
-    {
-        return NotFound(ex.Message);
-    }
-    catch (InvalidOperationException ex)
-    {
-        return Conflict(ex.Message);
-    }
-    catch (ArgumentException ex)
-    {
-        return BadRequest(ex.Message);
-    }
-}}
+}

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import WavQuestionRecorder from "../../components/assistance/WavQuestionRecorder";
 import { framesApi } from "../../services/api/frames";
 import { speakAnswer, stopSpeaking } from "../../services/audio/tts";
+import MobileVideoTest from
+  "../../components/assistance/MobileVideoTest";
 
 import {
   ActivityIndicator,
@@ -12,6 +14,17 @@ import {
   Text,
   View,
 } from "react-native";
+
+
+
+import {
+  useMonitoringSignaling,
+} from "../../hooks/useMonitoringSignaling";
+
+import {
+  accessRequestsApi,
+  type AcceptedMonitor,
+} from "../../services/api/accessRequests";
 
 import { CameraView } from "expo-camera";
 import { router, useFocusEffect } from "expo-router";
@@ -24,6 +37,9 @@ import { useAutomaticFrameCapture } from "../../hooks/useAutomaticFrameCapture";
 export default function AssistanceScreen() {
   const { user, token } = useAuth();
 
+
+  const [allowLiveMicrophone, setAllowLiveMicrophone] =
+       useState(false);
   const preferredLanguage = user?.preferredLanguage ?? "en";
 
   const cameraRef = useRef<CameraView>(null);
@@ -112,6 +128,63 @@ export default function AssistanceScreen() {
   } = useAssistanceSession(token);
 
   const cameraVisible = focused && appActive;
+
+  const monitoring = useMonitoringSignaling(
+    cameraVisible ? token : null,
+    session?.sessionId ?? null
+  );
+
+  const liveVideoTest =
+     monitoring.liveSessionId !== null;
+
+  const [acceptedMonitors, setAcceptedMonitors] =
+    useState<AcceptedMonitor[]>([]);
+
+
+  const [monitorError, setMonitorError] =
+    useState("");
+
+
+    useEffect(() => {
+      if (liveVideoTest) {
+        setCameraReady(false);
+      }
+    }, [liveVideoTest]);
+
+    
+  useEffect(() => {
+    setAcceptedMonitors([]);
+    setMonitorError("");
+
+    if (!token || !cameraVisible) return;
+
+    let cancelled = false;
+
+    accessRequestsApi.getAcceptedMonitors(token)
+      .then(result => {
+        if (!cancelled) {
+          setAcceptedMonitors(result);
+        }
+      })
+      .catch(error => {
+        if (!cancelled) {
+          setMonitorError(
+            error instanceof Error
+              ? error.message
+              : "Could not load monitors."
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token, cameraVisible]);
+
+
+
+
+
   // to make sure i am opening assistance.tsx and the app at the same time
   const handleCameraReady = useCallback(() => {
     setCameraError(null);
@@ -161,7 +234,8 @@ export default function AssistanceScreen() {
       !stopping &&
       !ending &&
       !questionActive &&
-      !questionSending,
+      !questionSending &&
+      !liveVideoTest,
     captureFrame,
   });
 
@@ -319,13 +393,14 @@ export default function AssistanceScreen() {
   async function handleStop() {
     if (
       stopping ||
-      !session ||
+      !session || monitoring.busy ||
       questionActiveRef.current ||
       questionSendingRef.current
     ) {
       return;
     }
 
+    
     // Stop scheduling new frames immediately.
     pause();
     setStopping(true);
@@ -333,6 +408,9 @@ export default function AssistanceScreen() {
     // Let a currently running analysis finish.
     await waitForCurrentUpload();
 
+    if (monitoring.liveSessionId !== null) {
+      await monitoring.end(true);
+    }
     const ended = await endSession();
 
     if (ended) {
@@ -360,21 +438,33 @@ export default function AssistanceScreen() {
           </Text>
 
           <View style={styles.cameraContainer}>
-            {cameraVisible ? (
-              <CameraPreview
-                cameraRef={cameraRef}
-                onReady={handleCameraReady}
-                onError={handleCameraError}
-              />
+            {cameraVisible && !stopping && !ending ? (
+              liveVideoTest ? (
+                monitoring.connection && (
+                  <MobileVideoTest
+                    connection={monitoring.connection}
+                    sessionId={session.sessionId}
+                    allowMicrophone={allowLiveMicrophone}
+                    waitForCurrentUpload={waitForCurrentUpload}
+                  />
+                )
+              ) : (
+                <CameraPreview
+                  cameraRef={cameraRef}
+                  onReady={handleCameraReady}
+                  onError={handleCameraError}
+                />
+              )
             ) : (
               <View style={styles.center}>
                 <Text>Camera paused</Text>
               </View>
             )}
           </View>
+          
           {cameraVisible && (
             <WavQuestionRecorder
-              disabled={!cameraReady || stopping || ending || questionSending}
+              disabled={!cameraReady || stopping || ending || questionSending ||liveVideoTest || monitoring.busy ||questionActive || questionSending  }
               onActivityChange={handleRecordingActivity}
               onRecorded={submitQuestion}
             />
@@ -424,10 +514,96 @@ export default function AssistanceScreen() {
             </View>
           )}
 
+          <View style={styles.answerContainer}>
+            <Text style={styles.answerTitle}>
+              Live Monitoring
+            </Text>
+
+            <Text accessibilityLiveRegion="polite">
+              {monitoring.status}
+            </Text>
+
+            {monitorError !== "" && (
+              <Text style={styles.error}>
+                {monitorError}
+              </Text>
+            )}
+
+            <Pressable
+              style={styles.retryButton}
+              disabled={monitoring.busy || liveVideoTest}
+              accessibilityRole="button"
+              onPress={() =>
+                setAllowLiveMicrophone(value => !value)
+              }
+            >
+              <Text style={styles.buttonText}>
+                Live microphone: {
+                  allowLiveMicrophone ? "Allowed" : "Off"
+                }
+              </Text>
+            </Pressable>
+
+
+            {monitoring.liveSessionId === null ? (
+              <>
+                {acceptedMonitors.length === 0 && (
+                  <Text>No authorized monitors available.</Text>
+                )}
+
+                {acceptedMonitors.map(monitor => (
+                  <Pressable
+                    key={monitor.adminId}
+                    style={styles.retryButton}
+                    disabled={
+                      !monitoring.ready ||
+                      monitoring.busy ||
+                      stopping ||
+                      ending
+                    }
+                    accessibilityRole="button"
+                    onPress={() =>
+                      void monitoring.join(
+                        session.sessionId,
+                        monitor.adminId
+                      )
+                    }
+                  >
+                    <Text style={styles.buttonText}>
+                      Enable live monitoring for {monitor.name}
+                    </Text>
+                  </Pressable>
+                ))}
+              </>
+            ) : (
+              <>
+                <Text accessibilityLiveRegion="polite">
+                  {monitoring.peerReady
+                    ? "Monitor joined. Media not connected yet."
+                    : "Waiting for the monitor..."}
+                </Text>
+                  
+                <Pressable
+                  style={styles.stopButton}
+                  disabled={monitoring.busy}
+                  accessibilityRole="button"
+                  onPress={() =>
+                    void monitoring.end(true)
+                  }
+                >
+                  <Text style={styles.buttonText}>
+                    Stop Live Monitoring
+                  </Text>
+                </Pressable>
+              </>
+            )}
+          </View>
+          
+
           <Pressable
             style={styles.stopButton}
             onPress={() => void handleStop()}
-            disabled={stopping || ending || questionActive || questionSending}
+            disabled={stopping || ending || questionActive || questionSending || monitoring.busy }
             accessibilityRole="button"
             accessibilityLabel="End assistance session"
           >

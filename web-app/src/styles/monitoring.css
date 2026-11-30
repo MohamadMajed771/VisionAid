@@ -184,3 +184,22 @@
   background: #172033;
   border-radius: 8px;
 }
+
+.monitor-live-actions {
+  margin-top: 12px;
+}
+
+.monitor-live-actions button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #0f766e;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.monitor-live-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

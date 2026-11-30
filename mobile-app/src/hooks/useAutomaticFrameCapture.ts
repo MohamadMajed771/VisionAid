@@ -19,7 +19,7 @@ interface Options {
   captureFrame: () => Promise<string>;
 }
 
-const CAPTURE_DELAY_MS = 3000;
+const CAPTURE_DELAY_MS = 0;
 
 export function useAutomaticFrameCapture({
   sessionId,
