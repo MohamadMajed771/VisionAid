@@ -126,3 +126,6 @@ results/
 
 # Allow SCRFD face detection model to be uploaded to GitHub
 !ai-models/face-models/scrfd_2.5g.onnx
+
+backend/VisionAid.Api/bin
+backend/VisionAid.Api/obj
