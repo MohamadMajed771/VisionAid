@@ -37,62 +37,25 @@ export default function Register() {
     }
   }
 
-  return (
-    <main className="auth-page">
-      <form onSubmit={handleSubmit} className="panel">
-        <h1>VisionAid</h1>
-        <h2>Create Monitor Account</h2>
-
-        <label htmlFor="name">Name</label>
-        <input
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          maxLength={150}
-        />
-
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          minLength={8}
-          maxLength={128}
-          autoComplete="new-password"
-          required
-        />
-
-        <label htmlFor="confirmPassword">Confirm password</label>
-        <input
-          id="confirmPassword"
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          autoComplete="new-password"
-          required
-        />
-
-        {error && <p role="alert" className="error">{error}</p>}
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Creating account..." : "Register"}
-        </button>
-
-        <p>
-          Already registered? <Link to="/login">Login</Link>
-        </p>
+  return <main className="auth-page">
+    <section className="auth-intro" aria-label="About VisionAid">
+      <div className="brand"><span className="brand-mark" aria-hidden="true">V</span><span className="brand-copy"><strong>VisionAid</strong><span>Monitoring portal</span></span></div>
+      <h1>Join a safer support network.</h1>
+      <p>Create a monitor account, then request permission from the people you support. Access remains controlled by each user.</p>
+      <div className="auth-feature"><span aria-hidden="true">✓</span>Permission-based monitoring access</div>
+      <div className="auth-feature"><span aria-hidden="true">✓</span>Secure session and image review</div>
+    </section>
+    <section className="auth-form-side"><div className="auth-card">
+      <p className="eyebrow">Monitor registration</p><h2>Create your account</h2><p>Enter your details to get started.</p>
+      <form onSubmit={handleSubmit}>
+        <div><label htmlFor="name">Full name</label><input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required maxLength={150} /></div>
+        <div><label htmlFor="email">Email address</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></div>
+        <div><label htmlFor="password">Password</label><input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} maxLength={128} autoComplete="new-password" required /><p className="field-hint">Use at least 8 characters.</p></div>
+        <div><label htmlFor="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" required /></div>
+        {error && <p role="alert" className="notice error">{error}</p>}
+        <button type="submit" disabled={loading}>{loading ? "Creating account..." : "Create account"}</button>
       </form>
-    </main>
-  );
+      <p className="auth-switch">Already registered? <Link to="/login">Sign in</Link></p>
+    </div></section>
+  </main>;
 }

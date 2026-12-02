@@ -13,11 +13,41 @@ import {
 } from "expo-audio";
 
 import { router } from "expo-router";
+import { useEffect, useState } from "react";
+import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
 import { useAuth } from "../../contexts/AuthContext";
+import { speakAnswer, stopSpeaking } from "../../services/audio/tts";
 
 export default function HomeScreen() {
+  const [listening, setListening] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState("Voice commands are ready.");
+
+  useEffect(() => () => { ExpoSpeechRecognitionModule.abort(); }, []);
+
+  useSpeechRecognitionEvent("start", () => { setListening(true); setVoiceStatus("Listening for one command…"); });
+  useSpeechRecognitionEvent("end", () => setListening(false));
+  useSpeechRecognitionEvent("error", (event) => { setListening(false); setVoiceStatus(event.message || "Voice recognition failed. Please try again."); });
+  useSpeechRecognitionEvent("result", (event) => {
+    if (!event.isFinal) return;
+    const command = event.results[0]?.transcript?.trim().toLowerCase() ?? "";
+    setVoiceStatus(command ? `Heard: ${command}` : "No command was heard.");
+    ExpoSpeechRecognitionModule.stop();
+    if (command.includes("start assistance")) { void speakAnswer("Starting assistance.", "en"); void startAssistance(); }
+    else if (command.includes("open settings")) { void speakAnswer("Opening settings.", "en"); router.push("/settings"); }
+    else if (command.includes("open monitoring requests")) { void speakAnswer("Opening monitoring requests.", "en"); router.push("/monitoring-requests"); }
+    else if (command.includes("go home")) { void speakAnswer("You are already home.", "en"); router.replace("/home"); }
+    else { void speakAnswer("Command not recognized. Try start assistance, open settings, or open monitoring requests.", "en"); }
+  });
+
+  async function startVoiceCommand() {
+    await stopSpeaking();
+    const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+    if (!permission.granted) { setVoiceStatus("Microphone and speech recognition permission are required."); return; }
+    ExpoSpeechRecognitionModule.start({ lang: "en-US", interimResults: false, continuous: false, maxAlternatives: 1 });
+  }
   async function startAssistance() {
     try {
+      ExpoSpeechRecognitionModule.abort();
       let permission =
         await getRecordingPermissionsAsync();
 
@@ -61,6 +91,11 @@ export default function HomeScreen() {
       <Text style={styles.description}>
         Your visual assistance application.
       </Text>
+
+      <Pressable style={styles.voiceButton} disabled={listening} onPress={() => void startVoiceCommand()} accessibilityRole="button" accessibilityLabel={listening ? "Listening for voice command" : "Start voice command"}>
+        <Text style={styles.buttonText}>{listening ? "Listening…" : "Voice Command"}</Text>
+      </Pressable>
+      <Text style={styles.voiceStatus} accessibilityLiveRegion="polite">{voiceStatus}</Text>
 
       <Pressable
         style={styles.startButton}
@@ -144,6 +179,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
   },
+  voiceButton: { backgroundColor: "#7C3AED", padding: 18, borderRadius: 14, alignItems: "center" },
+  voiceStatus: { color: "#475569", textAlign: "center", fontSize: 16 },
   buttonText: {
     color: "white",
     fontSize: 22,

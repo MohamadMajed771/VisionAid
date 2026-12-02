@@ -29,43 +29,25 @@ export default function Login() {
     }
   }
 
-  return (
-    <main className="auth-page">
-      <form onSubmit={handleSubmit} className="panel">
-        <h1>VisionAid</h1>
-        <h2>Monitor Login</h2>
-
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-          required
-        />
-
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-        />
-
-        {error && <p role="alert" className="error">{error}</p>}
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Signing in..." : "Login"}
-        </button>
-
-        <p>
-          Don't have an account?{" "}
-          <Link to="/register">Register</Link>
-        </p>
-      </form>
-    </main>
-  );
+  return <main className="auth-page">
+    <section className="auth-intro" aria-label="About VisionAid">
+      <div className="brand"><span className="brand-mark" aria-hidden="true">V</span><span className="brand-copy"><strong>VisionAid</strong><span>Monitoring portal</span></span></div>
+      <h1>Assist with confidence, wherever you are.</h1>
+      <p>A secure workspace for authorized monitors to review sessions, inspect analyzed frames, and provide live support.</p>
+      <div className="auth-feature"><span aria-hidden="true">✓</span>Protected access to user monitoring data</div>
+      <div className="auth-feature"><span aria-hidden="true">✓</span>Clear session history and live connection tools</div>
+    </section>
+    <section className="auth-form-side">
+      <div className="auth-card">
+        <p className="eyebrow">Monitor portal</p><h2>Welcome back</h2><p>Sign in to continue to your dashboard.</p>
+        <form onSubmit={handleSubmit}>
+          <div><label htmlFor="email">Email address</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="monitor@example.com" required /></div>
+          <div><label htmlFor="password">Password</label><input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></div>
+          {error && <p role="alert" className="notice error">{error}</p>}
+          <button type="submit" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
+        </form>
+        <p className="auth-switch">New to VisionAid? <Link to="/register">Create an account</Link></p>
+      </div>
+    </section>
+  </main>;
 }

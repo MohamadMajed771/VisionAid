@@ -115,73 +115,65 @@ export default function SessionFrames() {
         ← Back to sessions
       </Link>
 
-      <h1>Session #{selectedSessionId}</h1>
+      <header className="page-header"><div><p className="eyebrow">Frame history</p><h1>Session #{selectedSessionId}</h1><p>Compare captured images with analyzed results and review the related question and answer.</p></div></header>
 
-      {loading && <p>Loading frame history...</p>}
+      {loading && <div className="loading-state" role="status"><span className="spinner" aria-hidden="true" />Loading frame history...</div>}
 
       {error && (
-        <p role="alert">{error}</p>
+        <p role="alert" className="notice error">{error}</p>
       )}
 
       {!loading && !error && history && (
         <>
-          <p>
-            Total original frames: {history.totalFrames}
-          </p>
+          <div className="summary-line"><strong>{history.totalFrames} original {history.totalFrames === 1 ? "frame" : "frames"}</strong><span>Page {history.page} of {history.totalPages || 1}</span></div>
 
           {history.frames.length === 0 && (
-            <p>No frames have been recorded.</p>
+            <div className="state-box">No frames have been recorded.</div>
           )}
 
           {history.frames.map((frame) => (
             <article
-                className="monitor-card"
+                className="panel monitor-card"
                 key={frame.frameId}
             >
-              <h3>Frame #{frame.frameId}</h3>
-
-              <p>
-                Captured: {formatBeirutDate(frame.capturedAt)}
-              </p>
+              <div className="frame-header"><h3>Frame #{frame.frameId}</h3><p>Captured {formatBeirutDate(frame.capturedAt)}</p></div>
 
                           
             <div className="monitor-image-grid">
-              <div>
+              <div className="image-panel">
                 <h4>Original image</h4>
-                    
+                <div className="image-stage">
                 <ProtectedFrameImage
                   token={token}
                   userId={selectedUserId}
                   sessionId={selectedSessionId}
                   frameId={frame.frameId}
                   alt={`Original frame ${frame.frameId}`}
-                />
+                /></div>
               </div>
                     
               {frame.analyzedFrameId != null && (
-                <div>
+                <div className="image-panel">
                   <h4>Analyzed image</h4>
             
-                  <ProtectedFrameImage
+                  <div className="image-stage"><ProtectedFrameImage
                     token={token}
                     userId={selectedUserId}
                     sessionId={selectedSessionId}
                     frameId={frame.frameId}
                     analyzed={true}
                     alt={`Analyzed frame ${frame.frameId}`}
-                  />
+                  /></div>
                 </div>
               )}
             </div>
 
 
               {frame.analyzedFrameId == null ? (
-                <p>Analysis not available.</p>
+                <p className="notice">Analysis not available for this frame.</p>
               ) : (
                 <>
-                  <p>
-                    Analyzed: {formatBeirutDate(frame.analyzedAt)}
-                  </p>
+                  <div className="frame-details"><div className="meta-item"><strong>Analyzed</strong><p>{formatBeirutDate(frame.analyzedAt)}</p></div><div className="meta-item"><strong>Dimensions</strong><p>{frame.imageWidth ?? "?"} × {frame.imageHeight ?? "?"}</p></div></div>
 
                   <div className="monitor-question">
                     <strong>Question</strong>
@@ -199,11 +191,6 @@ export default function SessionFrames() {
                     </p>
                   </div>
 
-                  <p>
-                    Dimensions: {frame.imageWidth ?? "?"}
-                    {" × "}
-                    {frame.imageHeight ?? "?"}
-                  </p>
                 </>
               )}
             </article>

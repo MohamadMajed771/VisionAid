@@ -67,40 +67,37 @@ export default function AccessRequests() {
 
   return (
     <div>
-      <h1>Monitoring Requests</h1>
+      <header className="page-header"><div><p className="eyebrow">Permissions</p><h1>Access Requests</h1><p>Ask a VisionAid user for permission to view their assistance sessions.</p></div></header>
 
       <section className="panel">
-        <h2>Request access to a user</h2>
-
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="userEmail">User email</label>
-          <input
+        <div className="panel-header"><h2>Request access</h2><p>The user will choose whether to accept or decline your request.</p></div>
+        <form onSubmit={handleSubmit} className="form-row">
+          <div className="field"><label htmlFor="userEmail">User email address</label><input
             id="userEmail"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="user@example.com"
             required
-          />
-
+          /></div>
           <button disabled={submitting}>
             {submitting ? "Sending..." : "Send Request"}
           </button>
         </form>
 
-        {error && <p role="alert" className="error">{error}</p>}
-        {message && <p role="status">{message}</p>}
+        {error && <p role="alert" className="notice error">{error}</p>}
+        {message && <p role="status" className="notice success">{message}</p>}
       </section>
 
       <section className="panel">
-        <h2>Request History</h2>
+        <div className="panel-header"><h2>Request history</h2><p>Review the current permission state for every request.</p></div>
 
         {loading ? (
-          <p>Loading...</p>
+          <div className="loading-state" role="status"><span className="spinner" aria-hidden="true" />Loading requests...</div>
         ) : requests.length === 0 ? (
-          <p>No monitoring requests yet.</p>
+          <div className="state-box">No monitoring requests yet.</div>
         ) : (
-          <table>
+          <div className="table-wrap"><table>
             <thead>
               <tr>
                 <th>User</th>
@@ -114,14 +111,14 @@ export default function AccessRequests() {
                 <tr key={request.requestId}>
                   <td>{request.userName}</td>
                   <td>{request.userEmail}</td>
-                  <td>{request.status}</td>
+                  <td><span className={`status-badge ${request.status.toLowerCase()}`}>{request.status}</span></td>
                   <td>
                    {formatBeirutDate(request.requestedAt)}
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </section>
     </div>

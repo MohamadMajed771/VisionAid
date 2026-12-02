@@ -38,29 +38,24 @@ export default function ConnectedUsers() {
     };
   }, [admin]);
 
-  if (loading) return <p>Loading connected users...</p>;
-  if (error) return <p role="alert" className="error">{error}</p>;
-
   return (
     <div className="monitor-page">
-      <h1>Connected Users</h1>
+      <header className="page-header"><div><p className="eyebrow">Monitoring</p><h1>Connected Users</h1><p>People who have accepted your request and shared monitoring access.</p></div></header>
 
-      {users.length === 0 ? (
-        <p>
-          No users have granted you monitoring access yet.
-        </p>
+      {loading ? <div className="loading-state" role="status"><span className="spinner" aria-hidden="true" />Loading connected users...</div> : error ? <p role="alert" className="notice error">{error}</p> : users.length === 0 ? (
+        <div className="state-box">No users have granted you monitoring access yet.</div>
       ) : (
-        users.map((user) => (
-          <section key={user.userId} className="panel monitor-card" >
-            <h2>{user.name}</h2>
-            <p>{user.email}</p>
+        <div className="monitor-grid">{users.map((user) => (
+          <section key={user.userId} className="panel monitor-card user-card">
+            <span className="user-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span>
+            <div className="user-details"><h2>{user.name}</h2><p>{user.email}</p></div>
            
            <Link   className="monitor-link"
             to={`/users/${user.userId}/sessions`}>
             View sessions
           </Link>
           </section>
-        ))
+        ))}</div>
       )}
     </div>
   );

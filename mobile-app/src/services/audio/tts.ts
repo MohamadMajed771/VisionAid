@@ -2,6 +2,8 @@
 import * as Speech from "expo-speech";
 
 let speechVersion = 0;
+type SpeechPriority = "normal" | "announcement";
+let currentSpeechPriority: SpeechPriority | null = null;
 
 let finishCurrentSpeech:
   ((completed: boolean) => void) | null = null;
@@ -18,10 +20,12 @@ async function stopCurrentSpeech(): Promise<void> {
 
 export async function speakAnswer(
   answer: string,
-  preferredLanguage?: string | null
+  preferredLanguage?: string | null,
+  priority: SpeechPriority = "normal",
 ): Promise<boolean> {
 
   if (!answer.trim()) return false;
+  if (priority === "normal" && currentSpeechPriority === "announcement") return false;
 
   const version = ++speechVersion;
 
@@ -51,6 +55,7 @@ export async function speakAnswer(
 
       if (finishCurrentSpeech === finish) {
         finishCurrentSpeech = null;
+        currentSpeechPriority = null;
       }
 
       resolve(completed);
@@ -63,12 +68,14 @@ export async function speakAnswer(
 
       if (finishCurrentSpeech === finish) {
         finishCurrentSpeech = null;
+        currentSpeechPriority = null;
       }
 
       reject(error);
     }
 
     finishCurrentSpeech = finish;
+    currentSpeechPriority = priority;
 
     try {
       Speech.speak(answer, {
@@ -104,4 +111,5 @@ export async function stopSpeaking(): Promise<void> {
   speechVersion++;
 
   await stopCurrentSpeech();
+  currentSpeechPriority = null;
 }
