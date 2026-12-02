@@ -3,43 +3,58 @@ import os
 import math
 import json
 import mysql.connector
- 
+from pathlib import Path
+from dotenv import load_dotenv
+
 from datetime import datetime, timedelta, timezone
-from getpass import getpass
- 
- 
+
+
 # ==========================================
 # DATABASE CONFIGURATION
 # ==========================================
- 
-DB_HOST = os.getenv("VISIONAID_DB_HOST", "localhost")
-DB_PORT = int(os.getenv("VISIONAID_DB_PORT", "3306"))
-DB_NAME = os.getenv("VISIONAID_DB_NAME", "visionaid")
-DB_USER = os.getenv("VISIONAID_DB_USER", "root")
-DB_PASSWORD = os.getenv("VISIONAID_DB_PASSWORD", "Olline12")
- 
+
+load_dotenv(Path(__file__).resolve().with_name(".env"))
+
 MAX_TIME_DIFFERENCE_SECONDS = 30
- 
- 
+
+
 # ==========================================
 # DATABASE CONNECTION
 # ==========================================
- 
+
 def get_database_connection():
- 
-    password = DB_PASSWORD;
- 
-    if password is None:
+
+    required_variables = (
+        "VISIONAID_DB_HOST",
+        "VISIONAID_DB_PORT",
+        "VISIONAID_DB_NAME",
+        "VISIONAID_DB_USER",
+        "VISIONAID_DB_PASSWORD",
+    )
+    missing_variables = [
+        name for name in required_variables
+        if os.getenv(name) is None
+    ]
+
+    if missing_variables:
         raise RuntimeError(
-            "Database password is not configured."
+            "Database configuration is missing required environment "
+            "variables: " + ", ".join(missing_variables)
         )
- 
+
+    try:
+        port = int(os.environ["VISIONAID_DB_PORT"])
+    except ValueError as error:
+        raise RuntimeError(
+            "VISIONAID_DB_PORT must be an integer."
+        ) from error
+
     return mysql.connector.connect(
-        host=DB_HOST,
-        port=DB_PORT,
-        database=DB_NAME,
-        user=DB_USER,
-        password=password,
+        host=os.environ["VISIONAID_DB_HOST"],
+        port=port,
+        database=os.environ["VISIONAID_DB_NAME"],
+        user=os.environ["VISIONAID_DB_USER"],
+        password=os.environ["VISIONAID_DB_PASSWORD"],
         connection_timeout=5,
         autocommit=False,
         time_zone="+00:00"
@@ -523,9 +538,9 @@ def test_database_connection():
         print("===================================")
  
         print("Connected successfully to MySQL!")
-        print("Host:", DB_HOST)
-        print("Port:", DB_PORT)
-        print("Database:", DB_NAME)
+        print("Host:", os.environ["VISIONAID_DB_HOST"])
+        print("Port:", os.environ["VISIONAID_DB_PORT"])
+        print("Database:", os.environ["VISIONAID_DB_NAME"])
  
         # Retrieve available tables
         cursor.execute("SHOW TABLES")
