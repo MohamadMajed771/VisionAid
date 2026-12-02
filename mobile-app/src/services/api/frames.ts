@@ -12,7 +12,7 @@ export const framesApi = {
     imageUri: string,
     token: string,
     audioUri?: string
-  ): Promise<FrameAnalysisResponse> {
+  ): Promise<FrameAnalysisResponse | null> {
     const formData = new FormData();
 
     const imageFile = new File(imageUri);
@@ -49,7 +49,7 @@ export const framesApi = {
       );
     }
 
-    return apiRequest<FrameAnalysisResponse>(
+    return apiRequest<FrameAnalysisResponse | null>(
       "/api/analyse/frame",
       {
         method: "POST",

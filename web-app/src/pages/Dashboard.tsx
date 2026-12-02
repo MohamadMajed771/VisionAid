@@ -7,20 +7,19 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1>Welcome, {admin?.name}</h1>
-      <p>Manage the users who have granted you monitoring access.</p>
+      <header className="page-header"><div><p className="eyebrow">Overview</p><h1>Welcome, {admin?.name}</h1><p>Manage permission requests and support the users connected to your account.</p></div></header>
 
       <div className="cards">
-        <section className="panel">
-          <h2>Access Requests</h2>
+        <section className="panel dashboard-card">
+          <span className="card-icon" aria-hidden="true">↗</span><h2>Access Requests</h2>
           <p>Request monitoring permission using a user's email.</p>
-          <Link to="/requests">Manage requests</Link>
+          <Link className="text-link" to="/requests">Manage requests →</Link>
         </section>
 
-        <section className="panel">
-          <h2>Connected Users</h2>
+        <section className="panel dashboard-card">
+          <span className="card-icon" aria-hidden="true">♙</span><h2>Connected Users</h2>
           <p>View accepted users and their sessions.</p>
-          <Link to="/users">View users</Link>
+          <Link className="text-link" to="/users">View users →</Link>
         </section>
       </div>
     </div>

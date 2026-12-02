@@ -19,7 +19,7 @@ type Props = {
 
 export default function AuthForm({ mode }: Props) {
   const isRegister = mode === "register";
-  const { login, register } = useAuth();
+  const { login, register, authMessage } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -100,6 +100,8 @@ export default function AuthForm({ mode }: Props) {
             ? "Create your account"
             : "Welcome back"}
         </Text>
+
+        {!isRegister && authMessage ? <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="assertive">{authMessage}</Text> : null}
 
         {isRegister && (
           <TextInput

@@ -1,6 +1,15 @@
 import { API_CONFIG } from "./config";
 import { fetch as expoFetch } from "expo/fetch";
 const BASE_URL = API_CONFIG.baseUrl;
+let authenticationFailureHandler: (() => void) | null = null;
+
+export function setAuthenticationFailureHandler(handler: (() => void) | null) {
+  authenticationFailureHandler = handler;
+}
+
+export function notifyAuthenticationFailure() {
+  authenticationFailureHandler?.();
+}
 
 export class ApiError extends Error {
   constructor(
@@ -105,6 +114,7 @@ export async function apiRequest<T>(
           data?.title ??
           `Request failed (${response.status})`;
 
+    if (response.status === 401 && token) notifyAuthenticationFailure();
     throw new ApiError(response.status, message);
   }
 

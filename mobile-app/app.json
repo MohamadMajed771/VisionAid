@@ -46,8 +46,13 @@
         }
       ],
       "@config-plugins/react-native-webrtc",
+      "expo-speech-recognition",
       "expo-secure-store",
-      "expo-audio"
+      "expo-audio",
+      "expo-asset",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

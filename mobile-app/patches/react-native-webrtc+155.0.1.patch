@@ -1,0 +1,286 @@
+diff --git a/node_modules/react-native-webrtc/android/src/main/java/com/oney/WebRTCModule/WebRTCModule.java b/node_modules/react-native-webrtc/android/src/main/java/com/oney/WebRTCModule/WebRTCModule.java
+index d3bfe07..70d56d4 100644
+--- a/node_modules/react-native-webrtc/android/src/main/java/com/oney/WebRTCModule/WebRTCModule.java
++++ b/node_modules/react-native-webrtc/android/src/main/java/com/oney/WebRTCModule/WebRTCModule.java
+@@ -1,5 +1,17 @@
+ package com.oney.WebRTCModule;
+ 
++import android.graphics.Bitmap;
++import android.graphics.BitmapFactory;
++import android.graphics.ImageFormat;
++import android.graphics.Matrix;
++import android.graphics.Rect;
++import android.graphics.YuvImage;
++import android.content.Context;
++import android.media.AudioDeviceCallback;
++import android.media.AudioDeviceInfo;
++import android.media.AudioManager;
++import android.os.Handler;
++import android.os.Looper;
+ import android.util.Log;
+ import android.util.Pair;
+ import android.util.SparseArray;
+@@ -25,6 +37,10 @@ import com.oney.WebRTCModule.webrtcutils.H264AndSoftwareVideoDecoderFactory;
+ import com.oney.WebRTCModule.webrtcutils.H264AndSoftwareVideoEncoderFactory;
+ 
+ import java.io.ByteArrayInputStream;
++import java.io.ByteArrayOutputStream;
++import java.io.File;
++import java.io.FileOutputStream;
++import java.nio.ByteBuffer;
+ import java.nio.charset.StandardCharsets;
+ import java.security.MessageDigest;
+ import java.security.cert.CertificateFactory;
+@@ -40,6 +56,9 @@ import java.util.Map;
+ import java.util.Objects;
+ import java.util.concurrent.Callable;
+ import java.util.concurrent.ExecutionException;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.atomic.AtomicBoolean;
+ 
+ @ReactModule(name = "WebRTCModule")
+ public class WebRTCModule extends ReactContextBaseJavaModule {
+@@ -58,9 +77,14 @@ public class WebRTCModule extends ReactContextBaseJavaModule {
+     private static final Map<String, RtcCertificatePem> mCertificates = new HashMap<>();
+ 
+     private final GetUserMediaImpl getUserMediaImpl;
++    private final ExecutorService frameCaptureExecutor = Executors.newSingleThreadExecutor();
++    private final AtomicBoolean frameConversionInFlight = new AtomicBoolean(false);
++    private final AudioManager visionAidAudioManager;
++    private AudioDeviceCallback visionAidAudioDeviceCallback;
+ 
+     public WebRTCModule(ReactApplicationContext reactContext) {
+         super(reactContext);
++        visionAidAudioManager = (AudioManager) reactContext.getSystemService(Context.AUDIO_SERVICE);
+ 
+         mPeerConnectionObservers = new SparseArray<>();
+         localStreams = new HashMap<>();
+@@ -98,7 +122,14 @@ public class WebRTCModule extends ReactContextBaseJavaModule {
+         }
+ 
+         if (adm == null) {
+-            adm = JavaAudioDeviceModule.builder(reactContext).setEnableVolumeLogger(false).createAudioDeviceModule();
++            boolean hardwareAec = JavaAudioDeviceModule.isBuiltInAcousticEchoCancelerSupported();
++            boolean hardwareNs = JavaAudioDeviceModule.isBuiltInNoiseSuppressorSupported();
++            Log.d(TAG, "VisionAid audio processing: hardwareAEC=" + hardwareAec + ", hardwareNS=" + hardwareNs);
++            adm = JavaAudioDeviceModule.builder(reactContext)
++                    .setEnableVolumeLogger(false)
++                    .setUseHardwareAcousticEchoCanceler(hardwareAec)
++                    .setUseHardwareNoiseSuppressor(hardwareNs)
++                    .createAudioDeviceModule();
+         }
+ 
+         Log.d(TAG, "Using video encoder factory: " + encoderFactory.getClass().getCanonicalName());
+@@ -132,6 +163,57 @@ public class WebRTCModule extends ReactContextBaseJavaModule {
+         return (pco == null) ? null : pco.getPeerConnection();
+     }
+ 
++    @ReactMethod
++    public void configureVisionAidAudioRouting(boolean active, Promise promise) {
++        try {
++            if (active) {
++                visionAidAudioManager.setMode(AudioManager.MODE_IN_COMMUNICATION);
++                if (visionAidAudioDeviceCallback == null) {
++                    visionAidAudioDeviceCallback = new AudioDeviceCallback() {
++                        @Override
++                        public void onAudioDevicesAdded(AudioDeviceInfo[] addedDevices) {
++                            applyVisionAidAudioRoute();
++                        }
++
++                        @Override
++                        public void onAudioDevicesRemoved(AudioDeviceInfo[] removedDevices) {
++                            applyVisionAidAudioRoute();
++                        }
++                    };
++                    visionAidAudioManager.registerAudioDeviceCallback(visionAidAudioDeviceCallback, new Handler(Looper.getMainLooper()));
++                }
++                applyVisionAidAudioRoute();
++            } else {
++                if (visionAidAudioDeviceCallback != null) {
++                    visionAidAudioManager.unregisterAudioDeviceCallback(visionAidAudioDeviceCallback);
++                    visionAidAudioDeviceCallback = null;
++                }
++                visionAidAudioManager.setSpeakerphoneOn(false);
++                visionAidAudioManager.setMode(AudioManager.MODE_NORMAL);
++            }
++            promise.resolve(null);
++        } catch (Throwable error) {
++            promise.reject("E_AUDIO_ROUTE", "Could not configure the communication audio route.", error);
++        }
++    }
++
++    private void applyVisionAidAudioRoute() {
++        boolean externalDevice = false;
++        for (AudioDeviceInfo device : visionAidAudioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
++            int type = device.getType();
++            if (type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
++                    type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
++                    type == AudioDeviceInfo.TYPE_USB_DEVICE ||
++                    type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
++                    type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) {
++                externalDevice = true;
++                break;
++            }
++        }
++        visionAidAudioManager.setSpeakerphoneOn(!externalDevice);
++        Log.d(TAG, "VisionAid audio route: " + (externalDevice ? "external communication device" : "speaker"));
++    }
++
+     void sendEvent(String eventName, @Nullable ReadableMap params) {
+         getReactApplicationContext()
+                 .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
+@@ -453,6 +535,153 @@ public class WebRTCModule extends ReactContextBaseJavaModule {
+         return pco.remoteTracks.get(trackId);
+     }
+ 
++    @ReactMethod
++    public void captureLocalVideoTrackFrame(String trackId, int quality, int timeoutMs, Promise promise) {
++        Log.d(TAG, "[VisionAidCapture] Capture requested");
++        MediaStreamTrack mediaTrack = getLocalTrack(trackId);
++        if (!(mediaTrack instanceof VideoTrack)) {
++            Log.w(TAG, "[VisionAidCapture] Promise rejected: track unavailable");
++            promise.reject("E_TRACK_NOT_FOUND", "The local WebRTC video track is unavailable.");
++            return;
++        }
++
++        VideoTrack track = (VideoTrack) mediaTrack;
++        if (!frameConversionInFlight.compareAndSet(false, true)) {
++            promise.reject("E_FRAME_BUSY", "A WebRTC frame capture is already in progress.");
++            return;
++        }
++        AtomicBoolean frameClaimed = new AtomicBoolean(false);
++        AtomicBoolean completed = new AtomicBoolean(false);
++        AtomicBoolean sinkRemoved = new AtomicBoolean(false);
++        VideoSink[] sinkHolder = new VideoSink[1];
++        Handler mainHandler = new Handler(Looper.getMainLooper());
++
++        VideoSink sink = frame -> {
++            if (!frameClaimed.compareAndSet(false, true) || completed.get()) return;
++            Log.d(TAG, "[VisionAidCapture] Frame received");
++            frame.retain();
++            mainHandler.postDelayed(() -> {
++                try {
++                    removeFrameSink(track, sinkHolder[0], sinkRemoved);
++                    frameCaptureExecutor.execute(() -> {
++                        VideoFrame.I420Buffer i420 = null;
++                        File file = null;
++                        try {
++                            if (completed.get()) return;
++                            Log.d(TAG, "[VisionAidCapture] JPEG conversion started");
++                            i420 = frame.getBuffer().toI420();
++                            int width = i420.getWidth();
++                            int height = i420.getHeight();
++                            int boundedQuality = Math.max(1, Math.min(quality, 100));
++                            byte[] nv21 = i420ToNv21(i420);
++                            YuvImage image = new YuvImage(nv21, ImageFormat.NV21, width, height, null);
++                            file = new File(getReactApplicationContext().getCacheDir(), "visionaid_webrtc_" + System.nanoTime() + ".jpg");
++
++                            if (frame.getRotation() == 0) {
++                                try (FileOutputStream stream = new FileOutputStream(file)) {
++                                    if (!image.compressToJpeg(new Rect(0, 0, width, height), boundedQuality, stream)) throw new IllegalStateException("Could not encode the WebRTC frame.");
++                                }
++                            } else {
++                                ByteArrayOutputStream rawJpeg = new ByteArrayOutputStream();
++                                if (!image.compressToJpeg(new Rect(0, 0, width, height), boundedQuality, rawJpeg)) throw new IllegalStateException("Could not encode the WebRTC frame.");
++                                Bitmap bitmap = BitmapFactory.decodeByteArray(rawJpeg.toByteArray(), 0, rawJpeg.size());
++                                if (bitmap == null) throw new IllegalStateException("Could not decode the WebRTC frame.");
++                                Matrix matrix = new Matrix();
++                                matrix.postRotate(frame.getRotation());
++                                Bitmap output = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
++                                try (FileOutputStream stream = new FileOutputStream(file)) {
++                                    if (!output.compress(Bitmap.CompressFormat.JPEG, boundedQuality, stream)) throw new IllegalStateException("Could not write the JPEG file.");
++                                } finally {
++                                    if (output != bitmap) output.recycle();
++                                    bitmap.recycle();
++                                }
++                            }
++
++                            Log.d(TAG, "[VisionAidCapture] JPEG conversion completed");
++                            if (completed.compareAndSet(false, true)) {
++                                Log.d(TAG, "[VisionAidCapture] Promise resolved");
++                                promise.resolve("file://" + file.getAbsolutePath());
++                                file = null;
++                            }
++                        } catch (Throwable error) {
++                            if (completed.compareAndSet(false, true)) {
++                                Log.e(TAG, "[VisionAidCapture] Promise rejected: conversion failed", error);
++                                promise.reject("E_FRAME_CAPTURE", "Could not capture the WebRTC frame.", error);
++                            }
++                        } finally {
++                            if (file != null && file.exists() && !file.delete()) Log.w(TAG, "[VisionAidCapture] Could not delete late JPEG");
++                            if (i420 != null) i420.release();
++                            frame.release();
++                            frameConversionInFlight.set(false);
++                        }
++                    });
++                } catch (Throwable error) {
++                    frame.release();
++                    if (completed.compareAndSet(false, true)) {
++                        Log.e(TAG, "[VisionAidCapture] Promise rejected: executor failed", error);
++                        promise.reject("E_FRAME_EXECUTOR", "Could not schedule WebRTC frame conversion.", error);
++                    }
++                    frameConversionInFlight.set(false);
++                }
++            }, 1);
++        };
++
++        sinkHolder[0] = sink;
++        try {
++            track.addSink(sink);
++        } catch (Throwable error) {
++            frameConversionInFlight.set(false);
++            promise.reject("E_FRAME_SINK", "Could not attach the WebRTC frame sink.", error);
++            return;
++        }
++        Log.d(TAG, "[VisionAidCapture] Sink attached");
++        mainHandler.postDelayed(() -> {
++            if (completed.compareAndSet(false, true)) {
++                Log.w(TAG, "[VisionAidCapture] Promise rejected: timeout");
++                promise.reject("E_FRAME_TIMEOUT", "Timed out waiting for a WebRTC video frame.");
++                if (!frameClaimed.get()) frameConversionInFlight.set(false);
++                mainHandler.post(() -> removeFrameSink(track, sinkHolder[0], sinkRemoved));
++            }
++        }, Math.max(500, timeoutMs));
++    }
++
++    private static void removeFrameSink(VideoTrack track, VideoSink sink, AtomicBoolean removed) {
++        if (!removed.compareAndSet(false, true)) return;
++        try {
++            track.removeSink(sink);
++            Log.d(TAG, "[VisionAidCapture] Sink removed");
++        } catch (Throwable error) {
++            Log.w(TAG, "[VisionAidCapture] Sink removal failed", error);
++        }
++    }
++
++    private static byte[] i420ToNv21(VideoFrame.I420Buffer buffer) {
++        int width = buffer.getWidth();
++        int height = buffer.getHeight();
++        int chromaWidth = (width + 1) / 2;
++        int chromaHeight = (height + 1) / 2;
++        byte[] output = new byte[width * height + chromaWidth * chromaHeight * 2];
++        copyPlane(buffer.getDataY(), buffer.getStrideY(), width, height, output, 0);
++        int offset = width * height;
++        ByteBuffer u = buffer.getDataU();
++        ByteBuffer v = buffer.getDataV();
++        for (int row = 0; row < chromaHeight; row++) {
++            for (int column = 0; column < chromaWidth; column++) {
++                output[offset++] = v.get(row * buffer.getStrideV() + column);
++                output[offset++] = u.get(row * buffer.getStrideU() + column);
++            }
++        }
++        return output;
++    }
++
++    private static void copyPlane(ByteBuffer source, int stride, int width, int height, byte[] target, int offset) {
++        for (int row = 0; row < height; row++) {
++            for (int column = 0; column < width; column++) {
++                target[offset++] = source.get(row * stride + column);
++            }
++        }
++    }
++
+     MediaStreamTrack getLocalTrack(String trackId) {
+         return getUserMediaImpl.getTrack(trackId);
+     }

@@ -1,131 +1,94 @@
-# API keys and secrets
+# Secrets and local configuration
 .env
 .env.*
 !.env.example
+!.env.*.example
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+*.swo
 
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 *.egg-info/
 .venv/
+venv/
+env/
+ocr-env/
+face-env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.ipynb_checkpoints/
 
-# Node.js
-node_modules/
-dist/
+# Node.js, web builds, and Expo
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/build/
+**/coverage/
+**/.expo/
+**/.next/
+**/.vite/
+**/web-build/
+*.tsbuildinfo
+expo-env.d.ts
 
-# AI model weights
+# .NET build output
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+
+# Local runtime data and generated outputs
+backend/VisionAid.Api/uploads/
+datasets/
+checkpoints/
+outputs/
+results/
+*.log
+*.tmp
+*.bak
+start_visionaid.bat
+
+# Downloaded models, weights, and third-party model source
 *.pt
 *.pth
 *.safetensors
 *.onnx
 *.engine
-# PaddleOCR downloaded models
+*.pdmodel
+*.pdiparams
+*.ckpt
+*.gguf
+*.bin
 ai-models/paddleocr-models/
-
-# Whisper downloaded models (future integration)
 ai-models/whisper-models/
-
-# Datasets and checkpoints
-datasets/
-checkpoints/
-
-# Downloaded third-party source code
+ai-models/piper-env/
+ai-models/tts-env/
 ai-models/rtdetr-source/
-
-# Hugging Face download cache
+ai-models/rtdetr-v2/
+ai-models/unidepth-source/
+ai-models/unidepth-git-backup/
+!ai-models/face-models/scrfd_2.5g.onnx
 **/.cache/huggingface/
 
-# Generated test images
+# Generated AI images and local benchmark results
 ai-models/depth_result.png
 ai-models/result.jpg
 ai-models/combined_result.jpg
-
-# Local AI benchmark results
 ai-models/benchmark_results/
 ai-models/benchmark_results_unidepth/
-
-# Local backup files
+ai-models/backups/
 backend/vision_analyzer_backup.py
-
-# IDE
-.vscode/
-.idea/
-
-appsettings.Development.json
-
-# Python virtual environments
-ocr-env/
-.venv/
-venv/
-
-# Python secrets
-.env
-.env.*
-
-# Local AI model weights
-*.pt
-*.pth
-*.safetensors
-*.onnx
-*.pdmodel
-*.pdiparams
-
-
-# Local Python environments
-ai-models/ocr-env/
-
-# Additional AI model files
-*.ckpt
-*.bin
-*.gguf
-
-# Temporary files
-*.tmp
-*.log
-start_visionaid.bat
-
-
-# Local Piper and Kokoro environments
-ai-models/piper-env/
-ai-models/tts-env/
-
-# Other downloaded model/source folders
-ai-models/rtdetr-v2/
-ai-models/unidepth-source/
-
-# Python virtual environments
-.venv/
-venv/
-env/
-face-env/
-
-# Python cache
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-
-# IDE files
-.idea/
-.vscode/
-
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
-
-# Temporary files
-*.log
-*.tmp
-.DS_Store
-Thumbs.db
-
-# Generated analysis outputs
-outputs/
-results/
-
-# Allow SCRFD face detection model to be uploaded to GitHub
-!ai-models/face-models/scrfd_2.5g.onnx
-
-backend/VisionAid.Api/bin
-backend/VisionAid.Api/obj

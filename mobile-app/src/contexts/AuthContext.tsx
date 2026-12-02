@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 
@@ -11,7 +12,7 @@ import { authApi } from "../services/api/auth";
 import { tokenStorage } from "../services/storage/token";
 
 import { usersApi } from "../services/api/users";
-import { ApiError } from "../services/api/client";
+import { ApiError, setAuthenticationFailureHandler } from "../services/api/client";
 
 import type {
   User,
@@ -28,6 +29,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
+  authMessage: string | null;
   updatePreferredLanguage: (
     language: PreferredLanguage
   ) => Promise<void>;
@@ -46,6 +48,32 @@ export function AuthProvider({
     useState<AuthResponse | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const [authMessage, setAuthMessage] = useState<string | null>(null);
+  const invalidatingRef = useRef(false);
+
+  async function invalidateAuthentication(message: string | null) {
+    if (invalidatingRef.current) return;
+    invalidatingRef.current = true;
+    try {
+      await tokenStorage.remove();
+      setSession(null);
+      setAuthMessage(message);
+    } finally {
+      invalidatingRef.current = false;
+    }
+  }
+
+  useEffect(() => {
+    setAuthenticationFailureHandler(() => { void invalidateAuthentication("Your session expired. Please sign in again."); });
+    return () => setAuthenticationFailureHandler(null);
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    const delay = Math.max(0, Date.parse(session.expiresAt) - Date.now());
+    const timer = setTimeout(() => { void invalidateAuthentication("Your session expired. Please sign in again."); }, delay);
+    return () => clearTimeout(timer);
+  }, [session]);
 
   // 1. Restore authentication when opening the app.
   useEffect(() => {
@@ -98,7 +126,7 @@ export function AuthProvider({
             await tokenStorage.remove();
           }
         }
-      } catch (error) {
+      } catch {
         console.warn("Could not restore authentication.");
       } finally {
         if (mounted) {
@@ -140,6 +168,7 @@ export function AuthProvider({
        };
     } 
     await tokenStorage.save(response);
+    setAuthMessage(null);
     setSession(response);
   }
 
@@ -162,8 +191,7 @@ export function AuthProvider({
 
   // 5. Logout.
   async function logout() {
-    await tokenStorage.remove();
-    setSession(null);
+    await invalidateAuthentication(null);
   }
 
   // 6. Share only the user fields with the UI.
@@ -210,6 +238,7 @@ export function AuthProvider({
         login,
         register,
         logout,
+        authMessage,
         updatePreferredLanguage,
       }}
     >
