@@ -75,6 +75,7 @@ public class SessionService : ISessionService
         return session is null ? null : MapToResponse(session);
     }
 
+   
     // END SESSION, ONLY IF IT BELONGS TO USER
     public async Task<bool> EndAsync(int sessionId, int userId)
     {

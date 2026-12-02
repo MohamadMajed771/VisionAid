@@ -13,6 +13,7 @@ public interface ISessionService
         int sessionId,
         int userId);
 
+   
     Task<bool> EndAsync(int sessionId, int userId);
 
     Task<List<SessionResponseDto>?> GetSessionsForAdminAsync(

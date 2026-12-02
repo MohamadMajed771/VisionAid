@@ -1,4 +1,3 @@
-
 export interface FrameAnalysisResponse {
   frameId: number;
   sessionId: number;
@@ -6,3 +5,4 @@ export interface FrameAnalysisResponse {
   capturedAt: string;
   language?: string;
 }
+ 

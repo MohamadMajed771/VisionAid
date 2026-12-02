@@ -35,7 +35,6 @@ public class FramesController : ControllerBase
     {
         var userIdClaim = User.FindFirstValue(
             ClaimTypes.NameIdentifier);
-
         if (!int.TryParse(userIdClaim, out var userId))
             return Unauthorized();
 
@@ -60,6 +59,7 @@ public class FramesController : ControllerBase
             // The frame is not saved yet at this point.
             var answer = await _analysisService.AnalyzeFrameAsync(
                 userId,
+                activeSession.SessionId,
                 request.Image,
                 preferredLanguage,
                 request.Question);

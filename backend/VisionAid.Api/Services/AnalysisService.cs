@@ -21,15 +21,22 @@ public class AnalysisService : IAnalysisService
 
     public async Task<string?> AnalyzeFrameAsync(
         int userId,
+        int sessionId,
         IFormFile image,
         string language,
         IFormFile? audio)
     {
         // 1. Validate the upload and find the user's active session.
         // Nothing is saved to disk or database at this point.
-        var sessionId = await _frameService.ValidateFrameUploadAsync(
+        var validatedSessionId = await _frameService.ValidateFrameUploadAsync(
             userId,
             image);
+
+        if (validatedSessionId != sessionId)
+        {
+            throw new InvalidOperationException(
+                "The active session changed during frame upload.");
+        }
 
         // Capture the time before AI analysis begins.
         var capturedAt = DateTime.UtcNow;
@@ -39,6 +46,10 @@ public class AnalysisService : IAnalysisService
 
         // 3. Prepare multipart/form-data.
         using var form = new MultipartFormDataContent();
+
+        form.Add(
+            new StringContent(sessionId.ToString()),
+            "sessionId");
 
         form.Add(
             new StringContent(language),
@@ -79,8 +90,6 @@ public class AnalysisService : IAnalysisService
                 "audio",
                 audio.FileName);
         }
-
-        // 5. Send the request to Python.
         using var response = await _httpClient.PostAsync(
             "analyze",
             form);
